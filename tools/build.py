@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "9"  # bump to refresh cached CSS/JS
+V = "10"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -43,7 +43,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
-    <nav><a href="/#all">Colleges</a><a href="/ranking">Ranking</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -123,6 +123,7 @@ home_hero = f"""<div class="wrap hero hero-home">
       <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
       <button class="btn btn-amber" type="submit">Search</button>
     </form>
+    <div class="hero-ctas"><a class="btn btn-amber" data-mycollege href="/verify">★ Review your college</a><a class="btn btn-light" href="/reviews">🎬 Watch reel reviews</a></div>
   </div>
   <div class="stats">
     <div><b>{len(colleges)}</b><span>colleges</span></div>
@@ -132,6 +133,17 @@ home_hero = f"""<div class="wrap hero hero-home">
   </div>
 </div>"""
 home_body = f"""
+<section class="sec say">
+  <div class="sec-head"><div><h2>What students say</h2><p class="meta">Reel reviews and written reviews — only from students verified with their college ID</p></div>
+    <a class="btn btn-ghost btn-sm" href="/reviews">All reviews →</a></div>
+  <div class="reels" id="hreels">
+    <a class="reel reel-empty reel-cta" data-mycollege href="/verify"><span>🎬</span><b>Share a reel review</b><small>Made an Instagram Reel or YouTube Short about your college? Verify and post it here.</small></a>
+  </div>
+  <div class="rgrid" id="hreviews">
+    <a class="panel review-cta" data-mycollege href="/verify"><b>★ Be the first to review your college</b><span>Verify once with your college ID, then review — anonymously or with your name.</span></a>
+  </div>
+</section>
+
 <section class="sec">
   <div class="sec-head"><div><h2>Top colleges by KTU results</h2>
     <p class="meta">B.Tech {META["batch"]} batch · pass percentage from KTU's official college-wise report</p></div>
@@ -236,6 +248,7 @@ for c in colleges:
   <div class="crumbs"><a href="/">All colleges</a> › <a href="/?d={e(c["district"])}">{e(c["district"])}</a></div>
   <h1>{e(c["name"])}</h1>
   <p>{e(loc)} · {"Government" if is_gov(c) else "Self-financing"} · KTU affiliated</p>
+  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><a class="btn btn-light btn-sm" href="#reviews-sec">🎬 Reel reviews</a><a class="btn btn-light btn-sm" href="#community">Events · Feedback · Q&amp;A</a></div>
 </div>"""
     facts = [("College code", c["code"]), ("Location", loc), ("District", c["district"]),
              ("Established", str(c["year"]) if c["year"] else ""), ("Type", c["type"]), ("Managed by", c["management"])]
@@ -252,9 +265,25 @@ for c in colleges:
     body = f"""
 <div class="layout">
   <div>
+    <section class="panel reviews-sec" id="reviews-sec" style="margin-bottom:18px">
+      <div class="sec-head" style="margin-bottom:8px"><h2 style="margin:0">Student reviews</h2><a class="btn btn-sm" href="#rate">★ Write a review</a></div>
+      <div id="summary"><p class="meta">Loading ratings…</p></div>
+      <div class="sub-head"><h3>🎬 Reel reviews</h3><div id="reelgate"></div></div>
+      <form id="reelform" class="form hide" novalidate>
+        <div class="field"><label for="reelurl">Instagram Reel or YouTube Shorts link</label>
+          <input id="reelurl" type="url" maxlength="300" placeholder="https://www.instagram.com/reel/… or https://youtube.com/shorts/…">
+          <div class="hint" id="reelhint"></div></div>
+        <div class="field"><label for="reelcap">One-line summary <span class="meta">optional</span></label><input id="reelcap" maxlength="120" placeholder="e.g. Honest review after 4 years at CET"></div>
+        <div id="reelident"></div>
+        <label class="row" style="font-size:14px"><input type="checkbox" id="reelown"> This reel is mine (or I have permission) and it's public.</label>
+        <p class="note">Reels are checked before they're published. The video stays on Instagram/YouTube; we only show it here.</p>
+        <button class="btn" type="submit">Share reel</button>
+      </form>
+      <div class="reels" id="reellist"><p class="meta">Loading reels…</p></div>
+      <div class="sub-head"><h3>Written reviews</h3></div>
+      <div id="reviews"><p class="meta">Loading reviews…</p></div>
+    </section>
     <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2>{res_html}</section>
-    <section class="panel" style="margin-bottom:18px"><h2>Student ratings</h2><div id="summary"><p class="meta">Loading ratings…</p></div></section>
-    <section class="panel" style="margin-bottom:18px"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
     <section class="panel" id="community">
       <div class="ctabs" role="tablist">
         <button class="on" data-tab="events">Events <span id="nev"></span></button>
@@ -377,6 +406,7 @@ write("admin.html", page(
   <div id="apanel" class="hide" style="display:grid;gap:18px">
     <section class="panel"><h2>Reviews waiting (<span id="nrev">0</span>)</h2><div id="areviews"></div></section>
     <section class="panel"><h2>ID verifications waiting (<span id="nver">0</span>)</h2><div id="aver"></div></section>
+    <section class="panel"><h2>Reel reviews waiting (<span id="n-reels">0</span>)</h2><div id="q-reels"></div></section>
     <section class="panel"><h2>Events waiting (<span id="n-events">0</span>)</h2><div id="q-events"></div></section>
     <section class="panel"><h2>Feedback waiting (<span id="n-feedback">0</span>)</h2><div id="q-feedback"></div></section>
     <section class="panel"><h2>Questions waiting (<span id="n-questions">0</span>)</h2><div id="q-questions"></div></section>
@@ -430,12 +460,31 @@ write("qa.html", page(
     hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Q&amp;A</div><h1>Questions &amp; answers</h1><p>Ask about any KTU college. Verified students of that college answer.</p></div>',
     script=f'<script type="module" src="/assets/qa.js?v={V}"></script>'))
 
+# ── Reviews ──────────────────────────────────────────────────────
+write("reviews.html", page(
+    "KTU College Reviews & Reel Reviews by Verified Students | KTU Campus",
+    "Honest reviews and Instagram/YouTube reel reviews of KTU engineering colleges in Kerala, only from students verified with their college ID.",
+    f"""
+<section class="sec">
+  <div class="filters" style="grid-template-columns:220px 1fr auto">
+    <select id="rvdist" aria-label="District"><option value="">All districts</option>{dist_opts}</select>
+    <p class="count" id="rvcount" style="margin:0;align-self:center"></p>
+    <a class="btn btn-sm" data-mycollege href="/verify">★ Review your college</a>
+  </div>
+  <div class="sec-head"><div><h2>🎬 Reel reviews</h2><p class="meta">Tap to play. Videos stay on Instagram / YouTube.</p></div></div>
+  <div class="reels" id="rvreels"><p class="meta">Loading…</p></div>
+  <div class="sec-head" style="margin-top:22px"><div><h2>Written reviews</h2></div></div>
+  <div class="rgrid" id="rvlist"><p class="meta">Loading…</p></div>
+</section>""", "/reviews",
+    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Reviews</div><h1>Student reviews</h1><p>Reels and written reviews of KTU colleges — only from verified students, anonymous or named</p><p class="hero-badge">✓ Every review is from a student verified with their college ID</p></div>',
+    script=f'<script type="module" src="/assets/reviews.js?v={V}"></script>'))
+
 # ── 404, sitemap, robots ─────────────────────────────────────────
 write("404.html", page("Page not found | KTU Campus", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/", SITE + "/ranking", SITE + "/events", SITE + "/qa"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/events", SITE + "/qa"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
