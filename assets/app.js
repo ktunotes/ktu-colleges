@@ -89,3 +89,60 @@ export function mountAccount(el) {
 }
 
 mountAccount(document.getElementById("account"));
+
+/* ── Community (events, feedback, Q&A) ─────────────────────────── */
+
+export const EVENT_KINDS = ["Tech fest", "Hackathon", "Workshop", "Arts fest", "Sports meet", "Seminar / talk", "Cultural", "Other"];
+export const FB_TOPICS = ["Teaching", "Exams & results", "Labs & facilities", "Hostel & food", "Administration", "Fees", "Placement cell", "Safety", "Other"];
+
+import { doc as _doc, getDoc as _getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+/** members/{uid} for the signed-in user ({} if none). */
+export async function myMember(u) {
+  if (!u) return {};
+  const m = await _getDoc(_doc(db, "members", u.uid)).catch(() => null);
+  return m && m.exists() ? m.data() : {};
+}
+
+/** "Post as" radios (anonymous / with name). */
+export function identHtml(prefix, u) {
+  return `<fieldset class="ident"><legend>Post as</legend>
+    <label><input type="radio" name="${prefix}-ident" value="anon" checked> <span><b>Anonymous</b></span></label>
+    <label><input type="radio" name="${prefix}-ident" value="name"> <span><b>With my name</b><small>${esc((u && u.displayName) || "your Google name")}</small></span></label>
+  </fieldset>`;
+}
+export function readIdent(root, prefix, u) {
+  const anon = (root.querySelector(`input[name=${prefix}-ident]:checked`) || {}).value !== "name";
+  return { anon, name: anon ? "" : ((u && u.displayName) || "").slice(0, 80) };
+}
+export function whoHtml(r, verified = true) {
+  const n = r.anon === false && r.name ? `<b class="who-name">${esc(r.name)}</b>` : `<span class="who-anon">Anonymous</span>`;
+  return n + (verified ? ` <span class="badge">✓ Verified student</span>` : "");
+}
+
+export function ago(ts) {
+  const s = ts && ts.seconds ? Date.now() / 1000 - ts.seconds : 0;
+  if (!s) return "just now";
+  if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago";
+  if (s < 86400) return Math.round(s / 3600) + " h ago";
+  if (s < 86400 * 30) return Math.round(s / 86400) + " d ago";
+  return new Date(ts.seconds * 1000).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+export function fmtDay(iso) {
+  const d = new Date(iso + "T00:00:00");
+  return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+export const todayISO = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+
+export function eventCard(ev, collegeName, collegeId) {
+  const range = ev.end && ev.end !== ev.start ? `${fmtDay(ev.start)} – ${fmtDay(ev.end)}` : fmtDay(ev.start);
+  const d = new Date(ev.start + "T00:00:00");
+  return `<article class="ev">
+    <div class="ev-date"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-IN", { month: "short" })}</span></div>
+    <div class="ev-main">
+      <div class="tags"><span class="tag">${esc(ev.kind)}</span><span class="tag code">${esc(ev.mode)}</span>${ev.status && ev.status !== "approved" ? `<span class="badge pend">${ev.status === "rejected" ? "Not published" : "Waiting for approval"}</span>` : ""}</div>
+      <h3>${esc(ev.title)}</h3>
+      <div class="meta">${range}${collegeName ? ` · <a href="/${esc(collegeId)}">${esc(collegeName)}</a>` : ""}${ev.venue ? " · " + esc(ev.venue) : ""}</div>
+      <p>${esc(ev.desc)}</p>
+      ${ev.link ? `<a class="btn btn-sm" href="${esc(ev.link)}" target="_blank" rel="noopener nofollow ugc">Details / register ↗</a>` : ""}
+    </div></article>`;
+}

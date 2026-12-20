@@ -126,6 +126,34 @@ async function loadPublished() {
   };
 }
 
+/** Pending events / feedback / questions: approve or reject. */
+const QUEUES = {
+  events: (r) => `<div><b>${esc(r.title)}</b> · ${esc(r.kind)} · ${esc(r.mode)}</div>
+    <div class="meta">${esc(nameOf(r.college))} · ${esc(r.start)}${r.end && r.end !== r.start ? " to " + esc(r.end) : ""}${r.venue ? " · " + esc(r.venue) : ""}</div>
+    <p style="margin:0;white-space:pre-wrap">${esc(r.desc)}</p>${r.link ? `<div class="meta">Link: <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
+  feedback: (r) => `<div><b>${esc(nameOf(r.college))}</b> · <span class="tag">${esc(r.topic)}</span> · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
+    <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
+  questions: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.anon === false ? "Asked by <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
+    <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
+};
+async function loadQueue(kind) {
+  const box = $("q-" + kind), cnt = $("n-" + kind);
+  box.innerHTML = `<p class="meta">Loading…</p>`;
+  const snap = await getDocs(query(collection(db, kind), where("status", "==", "pending")));
+  cnt.textContent = snap.size;
+  if (!snap.size) { box.innerHTML = `<p class="empty">Nothing waiting.</p>`; return; }
+  box.innerHTML = snap.docs.map((d) => `<div class="adm-item" data-id="${esc(d.id)}">${QUEUES[kind](d.data())}
+    <div class="row"><button class="btn btn-sm" data-act="approved">Approve</button><button class="btn btn-sm btn-bad" data-act="rejected">Reject</button></div></div>`).join("");
+  box.querySelectorAll(".adm-item").forEach((it) => it.querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+    b.disabled = true;
+    try {
+      await updateDoc(doc(db, kind, it.dataset.id), { status: b.dataset.act, reviewed: serverTimestamp() });
+      it.remove(); cnt.textContent = Number(cnt.textContent) - 1;
+      toast(b.dataset.act === "approved" ? "Published." : "Rejected.");
+    } catch (e) { toast("Failed: " + (e.code || e.message)); b.disabled = false; }
+  })));
+}
+
 onUser((u) => {
   if (!u) {
     $("agate").innerHTML = `<p>Admins only.</p><button class="btn" id="asign">Sign in with Google</button>`;
@@ -139,4 +167,5 @@ onUser((u) => {
   loadReviews().catch((e) => ($("areviews").innerHTML = `<p class="empty">Error: ${esc(e.code || e.message)}</p>`));
   loadVerifications().catch((e) => ($("aver").innerHTML = `<p class="empty">Error: ${esc(e.code || e.message)}</p>`));
   loadPublished();
+  for (const k of Object.keys(QUEUES)) loadQueue(k).catch((e) => ($("q-" + k).innerHTML = `<p class="empty">Error: ${esc(e.code || e.message)}</p>`));
 });

@@ -65,3 +65,20 @@ try {
 } catch (e) { /* ratings stay hidden */ }
 renderTopRated();
 render();
+
+/* ── Upcoming events + latest questions ───────────────────────── */
+import { eventCard, todayISO, whoHtml, ago } from "./app.js";
+import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+(async () => {
+  try {
+    const t = todayISO();
+    const s = await getDocs(query(collection(db, "events"), where("status", "==", "approved")));
+    const up = s.docs.map((d) => d.data()).filter((e) => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
+    if (up.length) $("hevents").innerHTML = up.map((e) => eventCard(e, (byId[e.college] || {}).name, e.college)).join("");
+  } catch (e) {}
+  try {
+    const s = await getDocs(query(collection(db, "questions"), where("status", "==", "approved")));
+    const qs = s.docs.map((d) => d.data()).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0)).slice(0, 5);
+    if (qs.length) $("hqa").innerHTML = qs.map((q) => `<a class="qrow" href="/${esc(q.college)}#qa"><span><b>${esc(q.text)}</b><small>${esc((byId[q.college] || {}).name || "")} · ${ago(q.created)}</small></span></a>`).join("");
+  } catch (e) {}
+})();
