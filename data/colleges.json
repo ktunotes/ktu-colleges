@@ -1,345 +1,5 @@
 [
  {
-  "id": "college-of-engineering-trivandrum",
-  "code": "CET",
-  "name": "College of Engineering, Trivandrum",
-  "place": "Thiruvananthapuram",
-  "district": "Thiruvananthapuram",
-  "year": 1939,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-thrissur",
-  "code": "GECT",
-  "name": "Government Engineering College, Thrissur",
-  "place": "Thrissur",
-  "district": "Thrissur",
-  "year": 1957,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "thangal-kunju-musaliar-college-of-engineering-kollam",
-  "code": "TKMCE",
-  "name": "Thangal Kunju Musaliar College of Engineering, Kollam",
-  "place": "Kollam",
-  "district": "Kollam",
-  "year": 1958,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "nss-college-of-engineering-palakkad",
-  "code": "NSSCE",
-  "name": "NSS College of Engineering, Palakkad",
-  "place": "Palakkad",
-  "district": "Palakkad",
-  "year": 1960,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "mar-athanasius-college-of-engineering-kothamangalam",
-  "code": "MACE",
-  "name": "Mar Athanasius College of Engineering, Kothamangalam",
-  "place": "Kothamangalam",
-  "district": "Ernakulam",
-  "year": 1961,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-college-of-engineering-kannur",
-  "code": "GCEK",
-  "name": "Government College of Engineering, Kannur",
-  "place": "Kannur",
-  "district": "Kannur",
-  "year": 1986,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "rajiv-gandhi-institute-of-technology-kottayam",
-  "code": "RIT",
-  "name": "Rajiv Gandhi Institute of Technology, Kottayam",
-  "place": "Kottayam",
-  "district": "Kottayam",
-  "year": 1991,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-sreekrishnapuram",
-  "code": "GECSKP",
-  "name": "Government Engineering College, Sreekrishnapuram",
-  "place": "Sreekrishnapuram",
-  "district": "Palakkad",
-  "year": 1999,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-trivandrum",
-  "code": "GECB",
-  "name": "Government Engineering College, Trivandrum",
-  "place": "Barton Hill",
-  "district": "Thiruvananthapuram",
-  "year": 1999,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-kozhikode",
-  "code": "GECK",
-  "name": "Government Engineering College, Kozhikode",
-  "place": "Kozhikode",
-  "district": "Kozhikode",
-  "year": 1999,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-wayanad",
-  "code": "GECW",
-  "name": "Government Engineering College, Wayanad",
-  "place": "Mananthavady",
-  "district": "Wayanad",
-  "year": 1999,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-engineering-college-idukki",
-  "code": "GECI",
-  "name": "Government Engineering College, Idukki",
-  "place": "Idukki",
-  "district": "Idukki",
-  "year": 2000,
-  "type": "Government",
-  "management": ""
- },
- {
-  "id": "government-model-engineering-college-cochin",
-  "code": "MEC",
-  "name": "Government Model Engineering College, Cochin",
-  "place": "Ernakulam",
-  "district": "Ernakulam",
-  "year": 1989,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-chengannur",
-  "code": "CEC",
-  "name": "College of Engineering Chengannur",
-  "place": "Chengannur",
-  "district": "Alappuzha",
-  "year": 1993,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "l-b-s-college-of-engineering",
-  "code": "LBSCE",
-  "name": "L.B.S College of Engineering",
-  "place": "Kasaragod",
-  "district": "Kasaragod",
-  "year": 1993,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "LBSCET"
- },
- {
-  "id": "l-b-s-institute-of-technology-for-women-poojappura-trivandrum",
-  "code": "LBSITW",
-  "name": "L B S Institute of Technology for Women, Poojappura, Trivandrum",
-  "place": "Thiruvananthapuram",
-  "district": "Thiruvananthapuram",
-  "year": 2001,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "LBSCET"
- },
- {
-  "id": "college-of-engineering-attingal",
-  "code": "CEAL",
-  "name": "College of Engineering Attingal",
-  "place": "Attingal",
-  "district": "Thiruvananthapuram",
-  "year": 2004,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-cherthala",
-  "code": "CECTL",
-  "name": "College of Engineering, Cherthala",
-  "place": "Cherthala",
-  "district": "Alappuzha",
-  "year": 2004,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-kallooppara",
-  "code": "CEKPR",
-  "name": "College of Engineering, Kallooppara",
-  "place": "Kallooppara",
-  "district": "Pathanamthitta",
-  "year": 2004,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-karunagappally",
-  "code": "CEK",
-  "name": "College of Engineering, Karunagappally",
-  "place": "Karunagappally",
-  "district": "Kollam",
-  "year": 1999,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-kottarakkara",
-  "code": "CEKRA",
-  "name": "College of Engineering, Kottarakkara",
-  "place": "Kottarakkara",
-  "district": "Kollam",
-  "year": 2004,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-poonjar",
-  "code": "CEP",
-  "name": "College of Engineering, Poonjar",
-  "place": "Poonjar",
-  "district": "Kottayam",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-aranmula",
-  "code": "AEC",
-  "name": "College of Engineering, Aranmula",
-  "place": "Aranmula",
-  "district": "Pathanamthitta",
-  "year": 2014,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-kidangoor",
-  "code": "CEKGR",
-  "name": "College of Engineering, Kidangoor",
-  "place": "Kidangoor",
-  "district": "Kottayam",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-management-punnapra",
-  "code": "CEMP",
-  "name": "College of Engineering & Management, Punnapra",
-  "place": "Punnapra",
-  "district": "Alappuzha",
-  "year": 2008,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-pathanapuram",
-  "code": "PEC",
-  "name": "College of Engineering, Pathanapuram",
-  "place": "Pathanapuram",
-  "district": "Kollam",
-  "year": 2011,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-perumon",
-  "code": "PRN",
-  "name": "College of Engineering, Perumon",
-  "place": "Perumon",
-  "district": "Kollam",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-thalassery",
-  "code": "TLY",
-  "name": "College of Engineering, Thalassery",
-  "place": "Thalassery",
-  "district": "Kannur",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-thrikaripur",
-  "code": "TKR",
-  "name": "College of Engineering, Thrikaripur",
-  "place": "Trikaripur",
-  "district": "Kasaragod",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-vatakara-kozhikode",
-  "code": "CEV",
-  "name": "College of Engineering, Vatakara, Kozhikode",
-  "place": "Vatakara",
-  "district": "Kozhikode",
-  "year": 1999,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-muttathara",
-  "code": "CEMTR",
-  "name": "College of Engineering Muttathara",
-  "place": "Muttathara",
-  "district": "Thiruvananthapuram",
-  "year": 2016,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "CAPE"
- },
- {
-  "id": "college-of-engineering-munnar",
-  "code": "CEM",
-  "name": "College of Engineering Munnar",
-  "place": "Munnar",
-  "district": "Idukki",
-  "year": 2000,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "college-of-engineering-adoor",
-  "code": "CEA",
-  "name": "College of Engineering, Adoor",
-  "place": "Adoor",
-  "district": "Pathanamthitta",
-  "year": 1995,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "IHRD"
- },
- {
-  "id": "sree-chitra-thirunal-college-of-engineering",
-  "code": "SCTCE",
-  "name": "Sree Chitra Thirunal College of Engineering",
-  "place": "Thiruvananthapuram",
-  "district": "Thiruvananthapuram",
-  "year": 1995,
-  "type": "Government (IHRD / CAPE / LBS)",
-  "management": "Govt. Transport Department"
- },
- {
   "id": "ace-college-of-engineering",
   "code": "MHP",
   "name": "ACE College of Engineering",
@@ -347,7 +7,29 @@
   "district": "Thiruvananthapuram",
   "year": 2013,
   "type": "Self-financing",
-  "management": "Manarul Huda Trust"
+  "management": "Manarul Huda Trust",
+  "result": {
+   "rank": 85,
+   "pct": 27.43,
+   "passed": 31,
+   "registered": 113
+  }
+ },
+ {
+  "id": "awh-engineering-college",
+  "code": "AWH",
+  "name": "AWH Engineering College",
+  "place": "Kuttikkattoor",
+  "district": "Kozhikode",
+  "year": 2001,
+  "type": "Self-financing",
+  "management": "Association For Welfare of Handicapped",
+  "result": {
+   "rank": 64,
+   "pct": 43.55,
+   "passed": 54,
+   "registered": 124
+  }
  },
  {
   "id": "adi-shankara-institute-of-engineering-technology",
@@ -357,7 +39,13 @@
   "district": "Ernakulam",
   "year": 2001,
   "type": "Self-financing",
-  "management": "Adi Shankara Trust"
+  "management": "Adi Shankara Trust",
+  "result": {
+   "rank": 33,
+   "pct": 60.82,
+   "passed": 295,
+   "registered": 485
+  }
  },
  {
   "id": "ahalia-school-of-engineering-and-technology",
@@ -367,7 +55,13 @@
   "district": "Palakkad",
   "year": 2012,
   "type": "Self-financing",
-  "management": "Ahalia International Foundation"
+  "management": "Ahalia International Foundation",
+  "result": {
+   "rank": 48,
+   "pct": 49.37,
+   "passed": 78,
+   "registered": 158
+  }
  },
  {
   "id": "al-azhar-college-of-engineering-and-technology",
@@ -397,7 +91,13 @@
   "district": "Ernakulam",
   "year": 2011,
   "type": "Self-financing",
-  "management": "Edn & Chtrust of Archdiocese of Verapoly"
+  "management": "Edn & Chtrust of Archdiocese of Verapoly",
+  "result": {
+   "rank": 54,
+   "pct": 47.95,
+   "passed": 117,
+   "registered": 244
+  }
  },
  {
   "id": "amal-jyothi-college-of-engineering",
@@ -407,7 +107,13 @@
   "district": "Kottayam",
   "year": 2001,
   "type": "Self-financing",
-  "management": "Diocesan Educational Trust"
+  "management": "Diocesan Educational Trust",
+  "result": {
+   "rank": 28,
+   "pct": 62.59,
+   "passed": 353,
+   "registered": 564
+  }
  },
  {
   "id": "ammini-college-of-engineering",
@@ -418,16 +124,6 @@
   "year": 2010,
   "type": "Self-financing",
   "management": "Ammini Foundation"
- },
- {
-  "id": "awh-engineering-college",
-  "code": "AWH",
-  "name": "AWH Engineering College",
-  "place": "Kuttikkattoor",
-  "district": "Kozhikode",
-  "year": 2001,
-  "type": "Self-financing",
-  "management": "Association For Welfare of Handicapped"
  },
  {
   "id": "axis-college-of-engineering-and-technology",
@@ -447,7 +143,13 @@
   "district": "Kollam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Dr. C. T. Eapen Trust (Under Mosc)"
+  "management": "Dr. C. T. Eapen Trust (Under Mosc)",
+  "result": {
+   "rank": 75,
+   "pct": 37.1,
+   "passed": 46,
+   "registered": 124
+  }
  },
  {
   "id": "baselios-thomas-i-catholicose-college-of-engineering-and-technology",
@@ -477,7 +179,13 @@
   "district": "Kollam",
   "year": 2010,
   "type": "Self-financing",
-  "management": "Bishope Jerome Foundation"
+  "management": "Bishope Jerome Foundation",
+  "result": {
+   "rank": 83,
+   "pct": 29.01,
+   "passed": 38,
+   "registered": 131
+  }
  },
  {
   "id": "carmel-college-of-engineering-and-technology",
@@ -487,7 +195,13 @@
   "district": "Alappuzha",
   "year": 2014,
   "type": "Self-financing",
-  "management": "SJC Educational and Charitable Trust of CMI"
+  "management": "SJC Educational and Charitable Trust of CMI",
+  "result": {
+   "rank": 38,
+   "pct": 58.56,
+   "passed": 106,
+   "registered": 181
+  }
  },
  {
   "id": "christ-college-of-engineering-irinjalakuda",
@@ -497,7 +211,13 @@
   "district": "Thrissur",
   "year": 2015,
   "type": "Self-financing",
-  "management": "CMI Devamatha Province, Thrissur"
+  "management": "CMI Devamatha Province, Thrissur",
+  "result": {
+   "rank": 6,
+   "pct": 82.05,
+   "passed": 224,
+   "registered": 273
+  }
  },
  {
   "id": "christ-knowledge-city",
@@ -530,6 +250,80 @@
   "management": "Cochin Foundation"
  },
  {
+  "id": "college-of-engineering-management-punnapra",
+  "code": "CEMP",
+  "name": "College of Engineering & Management, Punnapra",
+  "place": "Punnapra",
+  "district": "Alappuzha",
+  "year": 2008,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 62,
+   "pct": 44.63,
+   "passed": 79,
+   "registered": 177
+  }
+ },
+ {
+  "id": "college-of-engineering-attingal",
+  "code": "CEAL",
+  "name": "College of Engineering Attingal",
+  "place": "Attingal",
+  "district": "Thiruvananthapuram",
+  "year": 2004,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 51,
+   "pct": 48.67,
+   "passed": 55,
+   "registered": 113
+  }
+ },
+ {
+  "id": "college-of-engineering-chengannur",
+  "code": "CEC",
+  "name": "College of Engineering Chengannur",
+  "place": "Chengannur",
+  "district": "Alappuzha",
+  "year": 1993,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 17,
+   "pct": 68.69,
+   "passed": 215,
+   "registered": 313
+  }
+ },
+ {
+  "id": "college-of-engineering-munnar",
+  "code": "CEM",
+  "name": "College of Engineering Munnar",
+  "place": "Munnar",
+  "district": "Idukki",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD"
+ },
+ {
+  "id": "college-of-engineering-muttathara",
+  "code": "CEMTR",
+  "name": "College of Engineering Muttathara",
+  "place": "Muttathara",
+  "district": "Thiruvananthapuram",
+  "year": 2016,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 57,
+   "pct": 46.46,
+   "passed": 59,
+   "registered": 127
+  }
+ },
+ {
   "id": "college-of-engineering-and-technology",
   "code": "CEN",
   "name": "College of Engineering and Technology",
@@ -540,6 +334,212 @@
   "management": "National Educational and Charitable Foundation"
  },
  {
+  "id": "college-of-engineering-adoor",
+  "code": "CEA",
+  "name": "College of Engineering, Adoor",
+  "place": "Adoor",
+  "district": "Pathanamthitta",
+  "year": 1995,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 39,
+   "pct": 58.29,
+   "passed": 109,
+   "registered": 187
+  }
+ },
+ {
+  "id": "college-of-engineering-aranmula",
+  "code": "AEC",
+  "name": "College of Engineering, Aranmula",
+  "place": "Aranmula",
+  "district": "Pathanamthitta",
+  "year": 2014,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE"
+ },
+ {
+  "id": "college-of-engineering-cherthala",
+  "code": "CECTL",
+  "name": "College of Engineering, Cherthala",
+  "place": "Cherthala",
+  "district": "Alappuzha",
+  "year": 2004,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 10,
+   "pct": 74.48,
+   "passed": 108,
+   "registered": 145
+  }
+ },
+ {
+  "id": "college-of-engineering-kallooppara",
+  "code": "CEKPR",
+  "name": "College of Engineering, Kallooppara",
+  "place": "Kallooppara",
+  "district": "Pathanamthitta",
+  "year": 2004,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 23,
+   "pct": 65.07,
+   "passed": 95,
+   "registered": 146
+  }
+ },
+ {
+  "id": "college-of-engineering-karunagappally",
+  "code": "CEK",
+  "name": "College of Engineering, Karunagappally",
+  "place": "Karunagappally",
+  "district": "Kollam",
+  "year": 1999,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 29,
+   "pct": 62.41,
+   "passed": 83,
+   "registered": 133
+  }
+ },
+ {
+  "id": "college-of-engineering-kidangoor",
+  "code": "CEKGR",
+  "name": "College of Engineering, Kidangoor",
+  "place": "Kidangoor",
+  "district": "Kottayam",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 37,
+   "pct": 58.88,
+   "passed": 116,
+   "registered": 197
+  }
+ },
+ {
+  "id": "college-of-engineering-kottarakkara",
+  "code": "CEKRA",
+  "name": "College of Engineering, Kottarakkara",
+  "place": "Kottarakkara",
+  "district": "Kollam",
+  "year": 2004,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD"
+ },
+ {
+  "id": "college-of-engineering-pathanapuram",
+  "code": "PEC",
+  "name": "College of Engineering, Pathanapuram",
+  "place": "Pathanapuram",
+  "district": "Kollam",
+  "year": 2011,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 34,
+   "pct": 60.75,
+   "passed": 65,
+   "registered": 107
+  }
+ },
+ {
+  "id": "college-of-engineering-perumon",
+  "code": "PRN",
+  "name": "College of Engineering, Perumon",
+  "place": "Perumon",
+  "district": "Kollam",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 30,
+   "pct": 62.41,
+   "passed": 171,
+   "registered": 274
+  }
+ },
+ {
+  "id": "college-of-engineering-poonjar",
+  "code": "CEP",
+  "name": "College of Engineering, Poonjar",
+  "place": "Poonjar",
+  "district": "Kottayam",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD"
+ },
+ {
+  "id": "college-of-engineering-thalassery",
+  "code": "TLY",
+  "name": "College of Engineering, Thalassery",
+  "place": "Thalassery",
+  "district": "Kannur",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 40,
+   "pct": 57.8,
+   "passed": 226,
+   "registered": 391
+  }
+ },
+ {
+  "id": "college-of-engineering-thrikaripur",
+  "code": "TKR",
+  "name": "College of Engineering, Thrikaripur",
+  "place": "Trikaripur",
+  "district": "Kasaragod",
+  "year": 2000,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 21,
+   "pct": 66.5,
+   "passed": 137,
+   "registered": 206
+  }
+ },
+ {
+  "id": "college-of-engineering-trivandrum",
+  "code": "CET",
+  "name": "College of Engineering, Trivandrum",
+  "place": "Thiruvananthapuram",
+  "district": "Thiruvananthapuram",
+  "year": 1939,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 3,
+   "pct": 83.42,
+   "passed": 664,
+   "registered": 796
+  }
+ },
+ {
+  "id": "college-of-engineering-vatakara-kozhikode",
+  "code": "CEV",
+  "name": "College of Engineering, Vatakara, Kozhikode",
+  "place": "Vatakara",
+  "district": "Kozhikode",
+  "year": 1999,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "CAPE",
+  "result": {
+   "rank": 46,
+   "pct": 51.55,
+   "passed": 100,
+   "registered": 194
+  }
+ },
+ {
   "id": "eranad-knowledge-city-technical-campus",
   "code": "EKC",
   "name": "Eranad Knowledge City Technical Campus",
@@ -547,7 +547,13 @@
   "district": "Malappuram",
   "year": 2012,
   "type": "Self-financing",
-  "management": "Al-Hind Educational and Charitable Trust"
+  "management": "Al-Hind Educational and Charitable Trust",
+  "result": {
+   "rank": 74,
+   "pct": 37.32,
+   "passed": 53,
+   "registered": 142
+  }
  },
  {
   "id": "federal-institute-of-science-and-technology",
@@ -557,7 +563,141 @@
   "district": "Ernakulam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Federal Bank Officers Associ. Edu. Society(Fboaes)"
+  "management": "Federal Bank Officers Associ. Edu. Society(Fboaes)",
+  "result": {
+   "rank": 18,
+   "pct": 68.23,
+   "passed": 408,
+   "registered": 598
+  }
+ },
+ {
+  "id": "government-college-of-engineering-kannur",
+  "code": "GCEK",
+  "name": "Government College of Engineering, Kannur",
+  "place": "Kannur",
+  "district": "Kannur",
+  "year": 1986,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 15,
+   "pct": 73.55,
+   "passed": 292,
+   "registered": 397
+  }
+ },
+ {
+  "id": "government-engineering-college-idukki",
+  "code": "GECI",
+  "name": "Government Engineering College, Idukki",
+  "place": "Idukki",
+  "district": "Idukki",
+  "year": 2000,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 53,
+   "pct": 48.53,
+   "passed": 149,
+   "registered": 307
+  }
+ },
+ {
+  "id": "government-engineering-college-kozhikode",
+  "code": "GECK",
+  "name": "Government Engineering College, Kozhikode",
+  "place": "Kozhikode",
+  "district": "Kozhikode",
+  "year": 1999,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 20,
+   "pct": 66.76,
+   "passed": 231,
+   "registered": 346
+  }
+ },
+ {
+  "id": "government-engineering-college-sreekrishnapuram",
+  "code": "GECSKP",
+  "name": "Government Engineering College, Sreekrishnapuram",
+  "place": "Sreekrishnapuram",
+  "district": "Palakkad",
+  "year": 1999,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 24,
+   "pct": 63.7,
+   "passed": 279,
+   "registered": 438
+  }
+ },
+ {
+  "id": "government-engineering-college-thrissur",
+  "code": "GECT",
+  "name": "Government Engineering College, Thrissur",
+  "place": "Thrissur",
+  "district": "Thrissur",
+  "year": 1957,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 5,
+   "pct": 82.23,
+   "passed": 569,
+   "registered": 692
+  }
+ },
+ {
+  "id": "government-engineering-college-trivandrum",
+  "code": "GECB",
+  "name": "Government Engineering College, Trivandrum",
+  "place": "Barton Hill",
+  "district": "Thiruvananthapuram",
+  "year": 1999,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 16,
+   "pct": 72.78,
+   "passed": 262,
+   "registered": 360
+  }
+ },
+ {
+  "id": "government-engineering-college-wayanad",
+  "code": "GECW",
+  "name": "Government Engineering College, Wayanad",
+  "place": "Mananthavady",
+  "district": "Wayanad",
+  "year": 1999,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 49,
+   "pct": 49.22,
+   "passed": 158,
+   "registered": 321
+  }
+ },
+ {
+  "id": "government-model-engineering-college-cochin",
+  "code": "MEC",
+  "name": "Government Model Engineering College, Cochin",
+  "place": "Ernakulam",
+  "district": "Ernakulam",
+  "year": 1989,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "IHRD",
+  "result": {
+   "rank": 4,
+   "pct": 83.05,
+   "passed": 397,
+   "registered": 478
+  }
  },
  {
   "id": "heera-college-of-engineering-and-technology",
@@ -580,16 +720,6 @@
   "management": "Holy Grace Foundation"
  },
  {
-  "id": "mgm-college-of-engineering-technology-holy-kings-college-of-engineering-and-technology",
-  "code": "HKC",
-  "name": "MGM College of Engineering & Technology (Holy Kings College of Engineering and Technology)",
-  "place": "Muvattupuzha",
-  "district": "Ernakulam",
-  "year": 2011,
-  "type": "Self-financing",
-  "management": "Geevarghese Yohannan Charitable Trust & Noble Educational an"
- },
- {
   "id": "ies-college-of-engineering",
   "code": "IES",
   "name": "IES College of Engineering",
@@ -597,7 +727,13 @@
   "district": "Thrissur",
   "year": 2003,
   "type": "Self-financing",
-  "management": "Ideal Educational Society"
+  "management": "Ideal Educational Society",
+  "result": {
+   "rank": 79,
+   "pct": 31.97,
+   "passed": 39,
+   "registered": 122
+  }
  },
  {
   "id": "ilahia-college-of-engineering-technology",
@@ -607,7 +743,13 @@
   "district": "Ernakulam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Ilahia Trust, Muvattupuzha"
+  "management": "Ilahia Trust, Muvattupuzha",
+  "result": {
+   "rank": 25,
+   "pct": 63.32,
+   "passed": 126,
+   "registered": 199
+  }
  },
  {
   "id": "ilahia-school-of-science-and-technology",
@@ -647,7 +789,13 @@
   "district": "Palakkad",
   "year": 2008,
   "type": "Self-financing",
-  "management": "Nehru College of Educational and Charitable Trust"
+  "management": "Nehru College of Educational and Charitable Trust",
+  "result": {
+   "rank": 60,
+   "pct": 45.21,
+   "passed": 99,
+   "registered": 219
+  }
  },
  {
   "id": "john-cox-memorial-c-s-i-institute-of-technology",
@@ -667,7 +815,13 @@
   "district": "Thrissur",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Thrissur Educational Trust"
+  "management": "Thrissur Educational Trust",
+  "result": {
+   "rank": 13,
+   "pct": 73.6,
+   "passed": 290,
+   "registered": 394
+  }
  },
  {
   "id": "k-m-e-a-engineering-college",
@@ -677,7 +831,13 @@
   "district": "Ernakulam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Kerala Muslim Educational Association"
+  "management": "Kerala Muslim Educational Association",
+  "result": {
+   "rank": 78,
+   "pct": 34.32,
+   "passed": 81,
+   "registered": 236
+  }
  },
  {
   "id": "kmct-college-of-engineering",
@@ -687,7 +847,13 @@
   "district": "Kozhikode",
   "year": 2001,
   "type": "Self-financing",
-  "management": "Kunhitharuvai Memorial Charitable Trust"
+  "management": "Kunhitharuvai Memorial Charitable Trust",
+  "result": {
+   "rank": 86,
+   "pct": 25.0,
+   "passed": 31,
+   "registered": 124
+  }
  },
  {
   "id": "kmct-college-of-engineering-for-women",
@@ -710,6 +876,38 @@
   "management": "Psn Trust For Education and Charity"
  },
  {
+  "id": "l-b-s-institute-of-technology-for-women-poojappura-trivandrum",
+  "code": "LBSITW",
+  "name": "L B S Institute of Technology for Women, Poojappura, Trivandrum",
+  "place": "Thiruvananthapuram",
+  "district": "Thiruvananthapuram",
+  "year": 2001,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "LBSCET",
+  "result": {
+   "rank": 1,
+   "pct": 87.46,
+   "passed": 272,
+   "registered": 311
+  }
+ },
+ {
+  "id": "l-b-s-college-of-engineering",
+  "code": "LBSCE",
+  "name": "L.B.S College of Engineering",
+  "place": "Kasaragod",
+  "district": "Kasaragod",
+  "year": 1993,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "LBSCET",
+  "result": {
+   "rank": 32,
+   "pct": 61.62,
+   "passed": 175,
+   "registered": 284
+  }
+ },
+ {
   "id": "lourdes-matha-college-of-science-and-technology",
   "code": "LMC",
   "name": "Lourdes Matha College of Science and Technology",
@@ -717,27 +915,13 @@
   "district": "Thiruvananthapuram",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Lourdes Matha Catholic Educational Society"
- },
- {
-  "id": "mea-engineering-college",
-  "code": "MEA",
-  "name": "MEA Engineering College",
-  "place": "Pattikkad",
-  "district": "Malappuram",
-  "year": 2002,
-  "type": "Self-financing",
-  "management": "Muslim Educational Association"
- },
- {
-  "id": "mes-college-of-engineering",
-  "code": "MES",
-  "name": "MES College of Engineering",
-  "place": "Kuttippuram",
-  "district": "Malappuram",
-  "year": 1994,
-  "type": "Self-financing",
-  "management": "Muslim Educational Society (Regd)"
+  "management": "Lourdes Matha Catholic Educational Society",
+  "result": {
+   "rank": 63,
+   "pct": 43.71,
+   "passed": 66,
+   "registered": 151
+  }
  },
  {
   "id": "m-g-college-of-engineering",
@@ -757,7 +941,107 @@
   "district": "Kozhikode",
   "year": 2012,
   "type": "Self-financing",
-  "management": "M Dasan Memorial Co Operative Institute of Engg&In"
+  "management": "M Dasan Memorial Co Operative Institute of Engg&In",
+  "result": {
+   "rank": 77,
+   "pct": 34.81,
+   "passed": 55,
+   "registered": 158
+  }
+ },
+ {
+  "id": "mea-engineering-college",
+  "code": "MEA",
+  "name": "MEA Engineering College",
+  "place": "Pattikkad",
+  "district": "Malappuram",
+  "year": 2002,
+  "type": "Self-financing",
+  "management": "Muslim Educational Association",
+  "result": {
+   "rank": 47,
+   "pct": 50.0,
+   "passed": 104,
+   "registered": 208
+  }
+ },
+ {
+  "id": "mes-college-of-engineering",
+  "code": "MES",
+  "name": "MES College of Engineering",
+  "place": "Kuttippuram",
+  "district": "Malappuram",
+  "year": 1994,
+  "type": "Self-financing",
+  "management": "Muslim Educational Society (Regd)",
+  "result": {
+   "rank": 50,
+   "pct": 48.89,
+   "passed": 199,
+   "registered": 407
+  }
+ },
+ {
+  "id": "mes-college-of-engineering-and-technology",
+  "code": "MEE",
+  "name": "MES College of Engineering and Technology",
+  "place": "Kunnukara",
+  "district": "Ernakulam",
+  "year": 2011,
+  "type": "Self-financing",
+  "management": "Muslim Educational Society (Regd)"
+ },
+ {
+  "id": "mes-institute-of-technology-and-management",
+  "code": "MEK",
+  "name": "MES Institute of Technology and Management",
+  "place": "Chathannoor",
+  "district": "Kollam",
+  "year": 2009,
+  "type": "Self-financing",
+  "management": "Muslim Educational Society - Mes",
+  "result": {
+   "rank": 87,
+   "pct": 23.6,
+   "passed": 42,
+   "registered": 178
+  }
+ },
+ {
+  "id": "met-s-school-of-engineering",
+  "code": "MET",
+  "name": "MET'S School of Engineering",
+  "place": "Mala",
+  "district": "Thrissur",
+  "year": 2002,
+  "type": "Self-financing",
+  "management": "Mala Educational Trust"
+ },
+ {
+  "id": "mgm-college-of-engineering-technology-holy-kings-college-of-engineering-and-technology",
+  "code": "HKC",
+  "name": "MGM College of Engineering & Technology (Holy Kings College of Engineering and Technology)",
+  "place": "Muvattupuzha",
+  "district": "Ernakulam",
+  "year": 2011,
+  "type": "Self-financing",
+  "management": "Geevarghese Yohannan Charitable Trust & Noble Educational an"
+ },
+ {
+  "id": "mahaguru-institute-of-technology",
+  "code": "",
+  "name": "Mahaguru Institute of Technology",
+  "place": "Kayamkulam",
+  "district": "Alappuzha",
+  "year": null,
+  "type": "Self-financing",
+  "management": "",
+  "result": {
+   "rank": 59,
+   "pct": 45.45,
+   "passed": 60,
+   "registered": 132
+  }
  },
  {
   "id": "malabar-college-of-engineering-and-technology",
@@ -787,7 +1071,29 @@
   "district": "Kottayam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Mangalam Educational Society"
+  "management": "Mangalam Educational Society",
+  "result": {
+   "rank": 84,
+   "pct": 28.29,
+   "passed": 101,
+   "registered": 357
+  }
+ },
+ {
+  "id": "mar-athanasius-college-of-engineering-kothamangalam",
+  "code": "MACE",
+  "name": "Mar Athanasius College of Engineering, Kothamangalam",
+  "place": "Kothamangalam",
+  "district": "Ernakulam",
+  "year": 1961,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 9,
+   "pct": 74.88,
+   "passed": 474,
+   "registered": 633
+  }
  },
  {
   "id": "mar-baselios-christian-college-of-engineering-and-technology",
@@ -797,7 +1103,13 @@
   "district": "Idukki",
   "year": 2001,
   "type": "Self-financing",
-  "management": "Malankara Orthodox Syrian Church"
+  "management": "Malankara Orthodox Syrian Church",
+  "result": {
+   "rank": 73,
+   "pct": 38.1,
+   "passed": 48,
+   "registered": 126
+  }
  },
  {
   "id": "mar-baselios-college-of-engineering-and-technology",
@@ -817,37 +1129,29 @@
   "district": "Ernakulam",
   "year": 2009,
   "type": "Self-financing",
-  "management": "Mar Baselios Educational and Charitable Trust"
+  "management": "Mar Baselios Educational and Charitable Trust",
+  "result": {
+   "rank": 43,
+   "pct": 55.41,
+   "passed": 82,
+   "registered": 148
+  }
  },
  {
-  "id": "mes-college-of-engineering-and-technology",
-  "code": "MEE",
-  "name": "MES College of Engineering and Technology",
-  "place": "Kunnukara",
-  "district": "Ernakulam",
-  "year": 2011,
+  "id": "marian-engineering-college",
+  "code": "",
+  "name": "Marian Engineering College",
+  "place": "Kazhakuttom",
+  "district": "Thiruvananthapuram",
+  "year": null,
   "type": "Self-financing",
-  "management": "Muslim Educational Society (Regd)"
- },
- {
-  "id": "mes-institute-of-technology-and-management",
-  "code": "MEK",
-  "name": "MES Institute of Technology and Management",
-  "place": "Chathannoor",
-  "district": "Kollam",
-  "year": 2009,
-  "type": "Self-financing",
-  "management": "Muslim Educational Society - Mes"
- },
- {
-  "id": "met-s-school-of-engineering",
-  "code": "MET",
-  "name": "MET'S School of Engineering",
-  "place": "Mala",
-  "district": "Thrissur",
-  "year": 2002,
-  "type": "Self-financing",
-  "management": "Mala Educational Trust"
+  "management": "",
+  "result": {
+   "rank": 31,
+   "pct": 61.92,
+   "passed": 161,
+   "registered": 260
+  }
  },
  {
   "id": "mohandas-college-of-engineering-and-technology",
@@ -857,7 +1161,13 @@
   "district": "Thiruvananthapuram",
   "year": 2002,
   "type": "Self-financing",
-  "management": "V.N. Gangadhara Panicker Memorial Trust"
+  "management": "V.N. Gangadhara Panicker Memorial Trust",
+  "result": {
+   "rank": 66,
+   "pct": 42.19,
+   "passed": 54,
+   "registered": 128
+  }
  },
  {
   "id": "mount-zion-college-of-engineering",
@@ -897,7 +1207,13 @@
   "district": "Pathanamthitta",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Musaliar Education Trust"
+  "management": "Musaliar Education Trust",
+  "result": {
+   "rank": 71,
+   "pct": 38.24,
+   "passed": 39,
+   "registered": 102
+  }
  },
  {
   "id": "muslim-association-college-of-engineering",
@@ -907,7 +1223,13 @@
   "district": "Thiruvananthapuram",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Muslim Association, Trivandrum"
+  "management": "Muslim Association, Trivandrum",
+  "result": {
+   "rank": 82,
+   "pct": 29.73,
+   "passed": 33,
+   "registered": 111
+  }
  },
  {
   "id": "muthoot-institute-of-technology-and-science",
@@ -917,7 +1239,29 @@
   "district": "Ernakulam",
   "year": 2013,
   "type": "Self-financing",
-  "management": "Muthoot M George Institute of Technology"
+  "management": "Muthoot M George Institute of Technology",
+  "result": {
+   "rank": 2,
+   "pct": 83.44,
+   "passed": 403,
+   "registered": 483
+  }
+ },
+ {
+  "id": "nss-college-of-engineering-palakkad",
+  "code": "NSSCE",
+  "name": "NSS College of Engineering, Palakkad",
+  "place": "Palakkad",
+  "district": "Palakkad",
+  "year": 1960,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 11,
+   "pct": 74.42,
+   "passed": 451,
+   "registered": 606
+  }
  },
  {
   "id": "nehru-college-of-engineering-and-research-centre",
@@ -927,7 +1271,13 @@
   "district": "Thrissur",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Nehru College of Educational and Charitable Trust"
+  "management": "Nehru College of Educational and Charitable Trust",
+  "result": {
+   "rank": 65,
+   "pct": 42.79,
+   "passed": 86,
+   "registered": 201
+  }
  },
  {
   "id": "nirmala-college-of-engineering",
@@ -947,7 +1297,13 @@
   "district": "Alappuzha",
   "year": 2015,
   "type": "Self-financing",
-  "management": "MGM Charitable Educational & Welfare Society"
+  "management": "MGM Charitable Educational & Welfare Society",
+  "result": {
+   "rank": 61,
+   "pct": 44.88,
+   "passed": 57,
+   "registered": 127
+  }
  },
  {
   "id": "rajadhani-institute-of-engineering-and-technology",
@@ -957,7 +1313,13 @@
   "district": "Thiruvananthapuram",
   "year": 2009,
   "type": "Self-financing",
-  "management": "Indira Charitable Trust"
+  "management": "Indira Charitable Trust",
+  "result": {
+   "rank": 76,
+   "pct": 36.96,
+   "passed": 95,
+   "registered": 257
+  }
  },
  {
   "id": "rajagiri-school-of-engineering-and-technology",
@@ -970,6 +1332,22 @@
   "management": "Cmi Rajagiri S H Province-Rect"
  },
  {
+  "id": "rajiv-gandhi-institute-of-technology-kottayam",
+  "code": "RIT",
+  "name": "Rajiv Gandhi Institute of Technology, Kottayam",
+  "place": "Kottayam",
+  "district": "Kottayam",
+  "year": 1991,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 8,
+   "pct": 76.99,
+   "passed": 271,
+   "registered": 352
+  }
+ },
+ {
   "id": "royal-college-of-engineering-and-technology",
   "code": "RCE",
   "name": "Royal College of Engineering and Technology",
@@ -977,7 +1355,39 @@
   "district": "Thrissur",
   "year": 2003,
   "type": "Self-financing",
-  "management": "Royal Educational Society and Research Centre"
+  "management": "Royal Educational Society and Research Centre",
+  "result": {
+   "rank": 68,
+   "pct": 40.94,
+   "passed": 52,
+   "registered": 127
+  }
+ },
+ {
+  "id": "scms-school-of-engineering-and-technology",
+  "code": "SCM",
+  "name": "SCMS School of Engineering and Technology",
+  "place": "Karukutty",
+  "district": "Ernakulam",
+  "year": 2001,
+  "type": "Self-financing",
+  "management": "Prathap Foundation For Education and Training",
+  "result": {
+   "rank": 36,
+   "pct": 59.42,
+   "passed": 186,
+   "registered": 313
+  }
+ },
+ {
+  "id": "snm-institute-of-management-and-technology",
+  "code": "SNM",
+  "name": "SNM Institute of Management and Technology",
+  "place": "North Paravur",
+  "district": "Ernakulam",
+  "year": 2002,
+  "type": "Self-financing",
+  "management": "HMDP Sabha (1882), Moothakunnam."
  },
  {
   "id": "sahrdaya-college-of-engineering-and-technology",
@@ -987,7 +1397,13 @@
   "district": "Thrissur",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Irinjalakuda Diocesan Educational Trust"
+  "management": "Irinjalakuda Diocesan Educational Trust",
+  "result": {
+   "rank": 19,
+   "pct": 68.02,
+   "passed": 234,
+   "registered": 344
+  }
  },
  {
   "id": "saintgits-college-of-engineering",
@@ -1010,26 +1426,6 @@
   "management": "Space Engineers Welfare Society"
  },
  {
-  "id": "scms-school-of-engineering-and-technology",
-  "code": "SCM",
-  "name": "SCMS School of Engineering and Technology",
-  "place": "Karukutty",
-  "district": "Ernakulam",
-  "year": 2001,
-  "type": "Self-financing",
-  "management": "Prathap Foundation For Education and Training"
- },
- {
-  "id": "snm-institute-of-management-and-technology",
-  "code": "SNM",
-  "name": "SNM Institute of Management and Technology",
-  "place": "North Paravur",
-  "district": "Ernakulam",
-  "year": 2002,
-  "type": "Self-financing",
-  "management": "HMDP Sabha (1882), Moothakunnam."
- },
- {
   "id": "sree-buddha-college-of-engineering",
   "code": "SBC",
   "name": "Sree Buddha College of Engineering",
@@ -1037,7 +1433,13 @@
   "district": "Alappuzha",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Sree Buddha Educational Society, Kollam"
+  "management": "Sree Buddha Educational Society, Kollam",
+  "result": {
+   "rank": 41,
+   "pct": 55.94,
+   "passed": 160,
+   "registered": 286
+  }
  },
  {
   "id": "sree-buddha-college-of-engineering-for-women",
@@ -1048,6 +1450,22 @@
   "year": 2009,
   "type": "Self-financing",
   "management": "Sree Buddha Foundation, Kollam"
+ },
+ {
+  "id": "sree-chitra-thirunal-college-of-engineering",
+  "code": "SCTCE",
+  "name": "Sree Chitra Thirunal College of Engineering",
+  "place": "Thiruvananthapuram",
+  "district": "Thiruvananthapuram",
+  "year": 1995,
+  "type": "Government (IHRD / CAPE / LBS)",
+  "management": "Govt. Transport Department",
+  "result": {
+   "rank": 12,
+   "pct": 73.82,
+   "passed": 344,
+   "registered": 466
+  }
  },
  {
   "id": "sree-ernakulathappan-college-of-engineering-and-management",
@@ -1087,7 +1505,13 @@
   "district": "Ernakulam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Sree Narayana Gurukulam Charitable Trust"
+  "management": "Sree Narayana Gurukulam Charitable Trust",
+  "result": {
+   "rank": 45,
+   "pct": 51.67,
+   "passed": 108,
+   "registered": 209
+  }
  },
  {
   "id": "sree-narayana-institute-of-technology",
@@ -1127,7 +1551,13 @@
   "district": "Kottayam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Diocesan Technical Education Trust Palai"
+  "management": "Diocesan Technical Education Trust Palai",
+  "result": {
+   "rank": 26,
+   "pct": 63.21,
+   "passed": 311,
+   "registered": 492
+  }
  },
  {
   "id": "st-thomas-college-of-engineering-and-technology",
@@ -1137,7 +1567,13 @@
   "district": "Kannur",
   "year": 2014,
   "type": "Self-financing",
-  "management": "St Thomas Educational Society"
+  "management": "St Thomas Educational Society",
+  "result": {
+   "rank": 56,
+   "pct": 47.37,
+   "passed": 54,
+   "registered": 114
+  }
  },
  {
   "id": "st-thomas-college-of-engineering-and-technology-chengannur",
@@ -1147,7 +1583,13 @@
   "district": "Alappuzha",
   "year": 2010,
   "type": "Self-financing",
-  "management": "St Thomas Educational Society"
+  "management": "St Thomas Educational Society",
+  "result": {
+   "rank": 55,
+   "pct": 47.65,
+   "passed": 81,
+   "registered": 170
+  }
  },
  {
   "id": "st-thomas-institute-for-science-and-technology",
@@ -1157,7 +1599,13 @@
   "district": "Thiruvananthapuram",
   "year": 2010,
   "type": "Self-financing",
-  "management": "The Mar Thoma Church Educational Society"
+  "management": "The Mar Thoma Church Educational Society",
+  "result": {
+   "rank": 81,
+   "pct": 31.1,
+   "passed": 51,
+   "registered": 164
+  }
  },
  {
   "id": "tkm-institute-of-technology",
@@ -1167,7 +1615,29 @@
   "district": "Kollam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Tkm College Trust"
+  "management": "Tkm College Trust",
+  "result": {
+   "rank": 35,
+   "pct": 60.0,
+   "passed": 129,
+   "registered": 215
+  }
+ },
+ {
+  "id": "thangal-kunju-musaliar-college-of-engineering-kollam",
+  "code": "TKMCE",
+  "name": "Thangal Kunju Musaliar College of Engineering, Kollam",
+  "place": "Kollam",
+  "district": "Kollam",
+  "year": 1958,
+  "type": "Government",
+  "management": "",
+  "result": {
+   "rank": 7,
+   "pct": 81.35,
+   "passed": 641,
+   "registered": 788
+  }
  },
  {
   "id": "thejus-engineering-college",
@@ -1177,7 +1647,13 @@
   "district": "Thrissur",
   "year": 2009,
   "type": "Self-financing",
-  "management": "Cheruvathur Foundation"
+  "management": "Cheruvathur Foundation",
+  "result": {
+   "rank": 70,
+   "pct": 38.97,
+   "passed": 53,
+   "registered": 136
+  }
  },
  {
   "id": "toc-h-institute-of-science-and-technology",
@@ -1187,7 +1663,13 @@
   "district": "Ernakulam",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Toc H Public School Society"
+  "management": "Toc H Public School Society",
+  "result": {
+   "rank": 27,
+   "pct": 62.97,
+   "passed": 199,
+   "registered": 316
+  }
  },
  {
   "id": "toms-college-of-engineering-for-startups",
@@ -1207,7 +1689,13 @@
   "district": "Thiruvananthapuram",
   "year": 2011,
   "type": "Self-financing",
-  "management": "Trinity Charitable Trust"
+  "management": "Trinity Charitable Trust",
+  "result": {
+   "rank": 69,
+   "pct": 40.78,
+   "passed": 42,
+   "registered": 103
+  }
  },
  {
   "id": "ukf-college-of-engineering-and-technology",
@@ -1217,7 +1705,13 @@
   "district": "Kollam",
   "year": 2009,
   "type": "Self-financing",
-  "management": "Universal Knowledge Foundation"
+  "management": "Universal Knowledge Foundation",
+  "result": {
+   "rank": 80,
+   "pct": 31.4,
+   "passed": 76,
+   "registered": 242
+  }
  },
  {
   "id": "universal-engineering-college",
@@ -1227,7 +1721,23 @@
   "district": "Thrissur",
   "year": 2011,
   "type": "Self-financing",
-  "management": "Universal Educational Trust"
+  "management": "Universal Educational Trust",
+  "result": {
+   "rank": 52,
+   "pct": 48.58,
+   "passed": 103,
+   "registered": 212
+  }
+ },
+ {
+  "id": "visat-engineering-college",
+  "code": "VIT",
+  "name": "VISAT Engineering College",
+  "place": "Mutholapuram",
+  "district": "Ernakulam",
+  "year": 2011,
+  "type": "Self-financing",
+  "management": "Vinjyan Foundation"
  },
  {
   "id": "valia-koonambaikulathamma-college-of-engineering-and-technology",
@@ -1237,7 +1747,13 @@
   "district": "Kollam",
   "year": 2009,
   "type": "Self-financing",
-  "management": "Valia Koonambaikulam Sree Bhadrakali Kshetra Trust"
+  "management": "Valia Koonambaikulam Sree Bhadrakali Kshetra Trust",
+  "result": {
+   "rank": 67,
+   "pct": 42.11,
+   "passed": 56,
+   "registered": 133
+  }
  },
  {
   "id": "vedavyasa-institute-of-technology",
@@ -1257,7 +1773,13 @@
   "district": "Thrissur",
   "year": 2003,
   "type": "Self-financing",
-  "management": "Vidya International Charitable Trust"
+  "management": "Vidya International Charitable Trust",
+  "result": {
+   "rank": 42,
+   "pct": 55.68,
+   "passed": 255,
+   "registered": 458
+  }
  },
  {
   "id": "vidya-academy-of-science-and-technology-technical-campus",
@@ -1267,17 +1789,13 @@
   "district": "Thiruvananthapuram",
   "year": 2013,
   "type": "Self-financing",
-  "management": "Vidya International Charitable Trust"
- },
- {
-  "id": "visat-engineering-college",
-  "code": "VIT",
-  "name": "VISAT Engineering College",
-  "place": "Mutholapuram",
-  "district": "Ernakulam",
-  "year": 2011,
-  "type": "Self-financing",
-  "management": "Vinjyan Foundation"
+  "management": "Vidya International Charitable Trust",
+  "result": {
+   "rank": 44,
+   "pct": 53.97,
+   "passed": 102,
+   "registered": 189
+  }
  },
  {
   "id": "vimal-jyothi-engineering-college",
@@ -1287,7 +1805,13 @@
   "district": "Kannur",
   "year": 2002,
   "type": "Self-financing",
-  "management": "Mehsar Diocesan Educational Trust, Thalassery"
+  "management": "Mehsar Diocesan Educational Trust, Thalassery",
+  "result": {
+   "rank": 22,
+   "pct": 66.44,
+   "passed": 293,
+   "registered": 441
+  }
  },
  {
   "id": "viswajyothi-college-of-engineering-and-technology",
@@ -1297,7 +1821,13 @@
   "district": "Ernakulam",
   "year": 2001,
   "type": "Self-financing",
-  "management": "Diocesan Technical Education Trust Kothamangalam"
+  "management": "Diocesan Technical Education Trust Kothamangalam",
+  "result": {
+   "rank": 14,
+   "pct": 73.59,
+   "passed": 301,
+   "registered": 409
+  }
  },
  {
   "id": "younus-college-of-engineering",
@@ -1307,6 +1837,12 @@
   "district": "Kollam",
   "year": 2010,
   "type": "Self-financing",
-  "management": "Fathima Memorial Educational Trust"
+  "management": "Fathima Memorial Educational Trust",
+  "result": {
+   "rank": 72,
+   "pct": 38.24,
+   "passed": 52,
+   "registered": 136
+  }
  }
 ]
