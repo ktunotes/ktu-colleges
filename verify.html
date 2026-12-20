@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify you&#x27;re a student | KTU Colleges</title>
+<meta name="description" content="Upload your college ID once to get a Verified student badge on your reviews.">
+<link rel="canonical" href="https://colleges.ktunotes.in/verify">
+<meta property="og:title" content="Verify you&#x27;re a student | KTU Colleges">
+<meta property="og:description" content="Upload your college ID once to get a Verified student badge on your reviews.">
+<meta property="og:url" content="https://colleges.ktunotes.in/verify">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0b1b3f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='22' font-size='16' text-anchor='middle' font-family='Arial' font-weight='900' fill='%230b1b3f'>K</text></svg>">
+<link rel="stylesheet" href="/assets/style.css?v=5">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="/"><span class="logo">K</span><span>KTU Colleges<small>by KTUNotes</small></span></a>
+    <nav><a href="/">All colleges</a><a href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+  </div>
+  
+</header>
+<main class="wrap">
+
+<div class="layout" style="grid-template-columns:1fr"><section class="panel" style="max-width:640px">
+  <h2>Verify you're a student</h2>
+  <p class="meta">Optional. Verified students get a “✓ Verified student” badge on their reviews. Your name is still never shown.</p>
+  <div id="vstatus"><p class="meta">Loading…</p></div>
+  <form id="vform" class="form hide" novalidate>
+    <div class="field"><label for="vcollege">Your college</label><select id="vcollege"></select></div>
+    <div class="field"><label for="vfile">Photo of your college ID card</label>
+      <input id="vfile" type="file" accept="image/*">
+      <div class="hint">Make sure the college name and validity are readable. You can cover your ID number and address.</div></div>
+    <img id="vprev" class="hide" alt="Your ID photo preview" style="max-height:260px;border-radius:10px;border:1px solid var(--line)">
+    <label class="row" style="font-size:14px"><input type="checkbox" id="vok"> This is my own, current college ID.</label>
+    <p class="note">Only KTUNotes admins see this photo. It is <b>deleted as soon as it's checked</b> — we keep only “verified: yes” and your college.</p>
+    <button class="btn" type="submit">Send for verification</button>
+  </form>
+</section></div>
+
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 KTUNotes · Ratings are students' own opinions. Not affiliated with KTU or any college.</span>
+    <span><a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
+  </div>
+</footer>
+<script type="module" src="/assets/app.js?v=5"></script>
+<script type="module" src="/assets/verify.js?v=5"></script>
+</body>
+</html>
