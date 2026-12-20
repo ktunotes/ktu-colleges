@@ -146,3 +146,53 @@ export function eventCard(ev, collegeName, collegeId) {
       ${ev.link ? `<a class="btn btn-sm" href="${esc(ev.link)}" target="_blank" rel="noopener nofollow ugc">Details / register ↗</a>` : ""}
     </div></article>`;
 }
+
+/* ── Reel reviews (Instagram Reels / YouTube Shorts) ──────────── */
+
+/** Instagram or YouTube link → {platform, vid}, or null. */
+export function parseReel(url) {
+  const u = String(url || "").trim();
+  let m = u.match(/(?:youtube\.com\/(?:shorts\/|watch\?(?:.*&)?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m) return { platform: "youtube", vid: m[1] };
+  m = u.match(/instagram\.com\/(?:[A-Za-z0-9_.]+\/)?(?:reels?|p|tv)\/([A-Za-z0-9_-]{5,40})/);
+  if (m) return { platform: "instagram", vid: m[1] };
+  return null;
+}
+export function reelSrc(r) {
+  return r.platform === "youtube"
+    ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0&playsinline=1`
+    : `https://www.instagram.com/reel/${encodeURIComponent(r.vid)}/embed/`;
+}
+export function reelHtml(r, collegeName, collegeId, extra = "") {
+  const thumb = r.platform === "youtube" ? `<img src="https://i.ytimg.com/vi/${esc(r.vid)}/hqdefault.jpg" alt="" loading="lazy">` : "";
+  return `<figure class="reel ${esc(r.platform)}" data-p="${esc(r.platform)}" data-v="${esc(r.vid)}">
+    <button class="reel-play" type="button" aria-label="Play reel review">${thumb}<span class="reel-icon">▶</span>
+      <span class="reel-src">${r.platform === "youtube" ? "YouTube" : "Instagram"}</span></button>
+    <figcaption>${r.caption ? `<b>${esc(r.caption)}</b>` : ""}
+      <span>${collegeName ? `<a href="/${esc(collegeId)}#reviews">${esc(collegeName)}</a> · ` : ""}${whoHtml(r, false)} <span class="badge">✓ Verified</span></span>
+      ${r.status && r.status !== "approved" ? `<span class="badge pend">${r.status === "rejected" ? "Not published" : "Waiting for approval"}</span>` : ""}${extra}</figcaption>
+  </figure>`;
+}
+/** Click a reel to load its player (no third-party video loads until then). */
+export function wireReels(root) {
+  root.querySelectorAll(".reel-play").forEach((b) => (b.onclick = () => {
+    const f = b.closest(".reel");
+    const fr = document.createElement("iframe");
+    fr.src = reelSrc({ platform: f.dataset.p, vid: f.dataset.v });
+    fr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    fr.setAttribute("allowfullscreen", "");
+    fr.setAttribute("scrolling", "no");
+    fr.title = "Reel review";
+    b.replaceWith(fr);
+  }));
+}
+
+/** Compact review card for lists across colleges. */
+export function reviewCard(r, collegeName, collegeId) {
+  const t = r.text || "";
+  return `<a class="rcard" href="/${esc(collegeId)}#reviews">
+    <div class="rcard-top">${stars(r.overall)} <b>${Number(r.overall || 0).toFixed(1)}</b></div>
+    <p>“${esc(t.length > 220 ? t.slice(0, 217).trimEnd() + "…" : t)}”</p>
+    <div class="rcard-who">${whoHtml(r)}${r.course ? " · " + esc(r.course) : ""}</div>
+    <div class="rcard-col">${esc(collegeName || "")}</div></a>`;
+}

@@ -82,3 +82,24 @@ import { collection, query, where, getDocs } from "https://www.gstatic.com/fireb
     if (qs.length) $("hqa").innerHTML = qs.map((q) => `<a class="qrow" href="/${esc(q.college)}#qa"><span><b>${esc(q.text)}</b><small>${esc((byId[q.college] || {}).name || "")} · ${ago(q.created)}</small></span></a>`).join("");
   } catch (e) {}
 })();
+
+/* ── What students say: reels + latest reviews ────────────────── */
+import { reelHtml, wireReels, reviewCard, onUser, myMember } from "./app.js";
+(async () => {
+  const newest = (a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0);
+  try {
+    const s = await getDocs(query(collection(db, "reels"), where("status", "==", "approved")));
+    const rl = s.docs.map((d) => d.data()).sort(newest).slice(0, 10);
+    if (rl.length) { $("hreels").innerHTML = rl.map((r) => reelHtml(r, (byId[r.college] || {}).name, r.college)).join(""); wireReels($("hreels")); }
+  } catch (e) {}
+  try {
+    const s = await getDocs(query(collection(db, "reviews"), where("status", "==", "approved")));
+    const rv = s.docs.map((d) => d.data()).sort(newest).slice(0, 6);
+    if (rv.length) $("hreviews").innerHTML = rv.map((r) => reviewCard(r, (byId[r.college] || {}).name, r.college)).join("");
+  } catch (e) {}
+})();
+onUser(async (u) => {
+  const m = await myMember(u);
+  const href = m.verified && m.college ? `/${m.college}#rate` : "/verify";
+  document.querySelectorAll("[data-mycollege]").forEach((a) => (a.href = href));
+});

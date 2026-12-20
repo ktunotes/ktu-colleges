@@ -133,6 +133,9 @@ const QUEUES = {
     <p style="margin:0;white-space:pre-wrap">${esc(r.desc)}</p>${r.link ? `<div class="meta">Link: <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
   feedback: (r) => `<div><b>${esc(nameOf(r.college))}</b> · <span class="tag">${esc(r.topic)}</span> · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
     <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
+  reels: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.platform === "youtube" ? "YouTube" : "Instagram"} reel · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
+    ${r.caption ? `<div>${esc(r.caption)}</div>` : ""}
+    <div><a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="${r.platform === "youtube" ? "https://www.youtube.com/shorts/" + esc(r.vid) : "https://www.instagram.com/reel/" + esc(r.vid) + "/"}">▶ Watch before approving</a></div>`,
   questions: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.anon === false ? "Asked by <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
     <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
 };

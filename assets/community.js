@@ -1,7 +1,7 @@
 // College page: events, public feedback and Q&A for one college.
 import {
   db, auth, onUser, signIn, isAdmin, esc, toast, myMember, identHtml, readIdent, whoHtml, ago,
-  eventCard, todayISO, EVENT_KINDS, FB_TOPICS,
+  eventCard, todayISO, EVENT_KINDS, FB_TOPICS, parseReel, reelHtml, wireReels,
 } from "./app.js";
 import {
   doc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp,
@@ -195,6 +195,58 @@ function buildQAForm() {
   });
 }
 
+/* ── Reel reviews ─────────────────────────────────────────────── */
+async function loadReels() {
+  const box = $("reellist");
+  try {
+    const s = await getDocs(query(collection(db, "reels"), where("college", "==", ID), where("status", "==", "approved")));
+    const rows = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0));
+    let mine = [];
+    if (user) {
+      const m = await getDocs(query(collection(db, "reels"), where("uid", "==", user.uid))).catch(() => null);
+      mine = m ? m.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => r.college === ID && r.status !== "approved") : [];
+    }
+    const all = [...mine, ...rows];
+    box.innerHTML = all.length ? all.map((r) => reelHtml(r, "", "", hideBtn("reels", r.id))).join("")
+      : `<div class="reel reel-empty"><span>🎬</span><b>No reel reviews yet</b><small>Made a reel about your college? Share it here.</small></div>`;
+    wireReels(box); wireHide(box);
+  } catch (e) { box.innerHTML = `<p class="empty">Couldn't load reels.</p>`; }
+}
+
+function reelGate() {
+  const g = $("reelgate"), f = $("reelform");
+  f.classList.add("hide");
+  if (!user) { g.innerHTML = `<button class="btn btn-sm btn-ghost" id="reelsign">🎬 Share a reel review</button>`; $("reelsign").onclick = () => signIn().catch(() => {}); return; }
+  if (!verifiedHere()) { g.innerHTML = member.verified ? "" : `<a class="btn btn-sm btn-ghost" href="/verify?college=${encodeURIComponent(ID)}">🎬 Verify to share a reel review</a>`; return; }
+  g.innerHTML = `<button class="btn btn-sm btn-ghost" id="reelopen">🎬 Share a reel review</button>`;
+  $("reelopen").onclick = () => { g.innerHTML = ""; $("reelident").innerHTML = identHtml("rl", user); f.classList.remove("hide"); };
+}
+
+function buildReelForm() {
+  $("reelurl").addEventListener("input", () => {
+    const ok = parseReel($("reelurl").value);
+    $("reelhint").textContent = $("reelurl").value && !ok ? "Paste a public Instagram Reel or YouTube Shorts link." : ok ? `✓ ${ok.platform === "youtube" ? "YouTube" : "Instagram"} link` : "";
+  });
+  $("reelform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const r = parseReel($("reelurl").value);
+    if (!r) return toast("Paste a public Instagram Reel or YouTube Shorts link.");
+    if (!$("reelown").checked) return toast("Please confirm the reel is yours and about this college.");
+    const btn = $("reelform").querySelector("button[type=submit]");
+    btn.disabled = true;
+    try {
+      await addDoc(collection(db, "reels"), {
+        uid: user.uid, college: ID, status: "pending", ...readIdent($("reelform"), "rl", user),
+        platform: r.platform, vid: r.vid, caption: $("reelcap").value.trim().slice(0, 120), created: serverTimestamp(),
+      });
+      $("reelform").reset(); $("reelform").classList.add("hide");
+      $("reelgate").innerHTML = `<p class="note">Thanks! Your reel will appear once it's approved.</p>`;
+      loadReels();
+    } catch (err) { toast(err.code === "permission-denied" ? "Only verified students of this college can share reels." : "Couldn't share. Please try again."); }
+    finally { btn.disabled = false; }
+  });
+}
+
 /* ── Admin hide buttons ───────────────────────────────────────── */
 function wireHide(root) {
   root.querySelectorAll("[data-hide]").forEach((b) => (b.onclick = async () => {
@@ -204,15 +256,16 @@ function wireHide(root) {
 }
 
 function refresh() {
-  loadEvents(); loadFeedback(); loadQA();
+  loadEvents(); loadFeedback(); loadQA(); loadReels();
 }
 
 buildEventForm();
 buildFeedbackForm();
 buildQAForm();
+buildReelForm();
 onUser(async (u) => {
   user = u; admin = isAdmin(u);
   member = await myMember(u);
-  eventGate(); feedbackGate(); qaGate();
+  eventGate(); feedbackGate(); qaGate(); reelGate();
   refresh();
 });
