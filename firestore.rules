@@ -65,6 +65,79 @@ service cloud.firestore {
       allow delete: if isAdmin() || me(resource.data.uid);
     }
 
+    // ── Community: events, feedback, Q&A ──
+    function okText(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+    function identOk(d) {
+      return d.anon is bool && d.name is string
+        && (d.anon ? d.name == '' : (d.name.size() > 0 && d.name.size() <= 80 && d.name == request.auth.token.name));
+    }
+    function isDay(v) { return v is string && v.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$'); }
+
+    // Events at a college: posted by verified students of that college, published by admins.
+    function validEvent(d) {
+      return d.keys().hasOnly(['uid','college','status','title','kind','start','end','mode','venue','link','desc','created','updated'])
+        && okText(d.title, 5, 120)
+        && d.kind in ['Tech fest','Hackathon','Workshop','Arts fest','Sports meet','Seminar / talk','Cultural','Other']
+        && isDay(d.start) && isDay(d.end) && d.end >= d.start
+        && d.mode in ['On campus','Online','Hybrid']
+        && okText(d.venue, 0, 120) && okText(d.desc, 20, 2000)
+        && d.link is string && d.link.size() <= 300 && (d.link == '' || d.link.matches('^https://.+'));
+    }
+    match /events/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college) && validEvent(request.resource.data);
+      allow update: if isAdmin() || (me(resource.data.uid) && resource.data.status == 'pending'
+        && request.resource.data.uid == request.auth.uid && request.resource.data.college == resource.data.college
+        && request.resource.data.status == 'pending' && verifiedFor(request.resource.data.college)
+        && validEvent(request.resource.data));
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Public feedback: verified students of that college, anonymous or named, published by admins.
+    function validFeedback(d) {
+      return d.keys().hasOnly(['uid','college','status','anon','name','topic','text','created','updated'])
+        && identOk(d)
+        && d.topic in ['Teaching','Exams & results','Labs & facilities','Hostel & food','Administration','Fees','Placement cell','Safety','Other']
+        && okText(d.text, 30, 1500);
+    }
+    match /feedback/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college) && validFeedback(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Questions: anyone signed in can ask (published by admins).
+    // Answers: one per verified student of that college, live at once; admins can hide them.
+    match /questions/{qid} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid','college','status','anon','name','text','created'])
+        && okText(request.resource.data.college, 3, 120)
+        && identOk(request.resource.data) && okText(request.resource.data.text, 10, 500);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+
+      function validAnswer(d, uid) {
+        let q = get(/databases/$(database)/documents/questions/$(qid)).data;
+        return d.keys().hasOnly(['uid','college','status','anon','name','text','created'])
+          && d.uid == uid && d.status == 'live'
+          && q.status == 'approved' && d.college == q.college && verifiedFor(q.college)
+          && identOk(d) && okText(d.text, 5, 1500);
+      }
+      match /answers/{uid} {
+        allow read: if resource.data.status == 'live' || me(uid) || isAdmin();
+        allow create: if me(uid) && validAnswer(request.resource.data, uid);
+        allow update: if isAdmin() || (me(uid) && resource.data.status == 'live' && validAnswer(request.resource.data, uid));
+        allow delete: if isAdmin() || me(uid);
+      }
+    }
+
     // Verified-student status. Set only by admins.
     match /members/{uid} {
       allow read: if me(uid) || isAdmin();
