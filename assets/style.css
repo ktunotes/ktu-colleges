@@ -204,3 +204,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betw
   .sec-head{flex-wrap:wrap}
   .sec-head .btn{white-space:nowrap}
 }
+
+.hero-badge{display:inline-block;margin-top:12px!important;background:rgba(34,197,94,.18);border:1px solid rgba(134,239,172,.45);color:#dcfce7!important;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px}
+.ident{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;display:grid;gap:8px}
+.ident legend{font-weight:700;font-size:14px;padding:0 4px}
+.ident label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+.ident input{margin-top:4px}
+.ident small{display:block;color:var(--muted);font-size:12.5px}
+.who-name{color:var(--text)}
+.who-anon{font-style:italic}

@@ -40,7 +40,7 @@ async function loadReviews() {
   box.innerHTML = snap.docs.map((d) => {
     const r = d.data();
     return `<div class="adm-item" data-id="${esc(d.id)}">
-      <div><b>${esc(nameOf(r.college))}</b> · ${stars(r.overall)} ${r.overall}</div>
+      <div><b>${esc(nameOf(r.college))}</b> · ${stars(r.overall)} ${r.overall} · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
       <div class="minis">${CATS.map(([k, l]) => `<span>${l}: <b>${r.ratings?.[k] || "–"}</b></span>`).join("")}</div>
       <div class="minis">${[r.course, r.batch && r.batch + " batch", r.fee && "Fee " + fmtINR(r.fee), r.placement && "Placements: " + r.placement].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
       <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>
@@ -54,9 +54,7 @@ async function loadReviews() {
       b.disabled = true;
       try {
         if (b.dataset.act === "ok") {
-          const m = await getDoc(doc(db, "members", r.uid));
-          const verified = m.exists() && m.data().verified && m.data().college === r.college;
-          await updateDoc(doc(db, "reviews", id), { status: "approved", verified, reviewed: serverTimestamp() });
+          await updateDoc(doc(db, "reviews", id), { status: "approved", reviewed: serverTimestamp() });
         } else {
           await updateDoc(doc(db, "reviews", id), { status: "rejected", reviewed: serverTimestamp() });
         }

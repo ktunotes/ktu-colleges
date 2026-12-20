@@ -7,6 +7,8 @@ const colleges = await fetch("/data/colleges.json").then((r) => r.json());
 $("vcollege").innerHTML = `<option value="">Choose your college…</option>` +
   colleges.slice().sort((a, b) => a.name.localeCompare(b.name)).map((c) => `<option value="${c.id}">${esc(c.name)} — ${esc(c.place)}</option>`).join("");
 const nameOf = (id) => (colleges.find((c) => c.id === id) || {}).name || id;
+const pre = new URLSearchParams(location.search).get("college");
+if (pre && colleges.some((c) => c.id === pre)) $("vcollege").value = pre;
 
 /** Shrinks the photo so it fits comfortably in one Firestore document. */
 function shrink(file) {
@@ -48,7 +50,7 @@ async function show(u) {
   const st = $("vstatus");
   if (!u) {
     $("vform").classList.add("hide");
-    st.innerHTML = `<p>Sign in with Google first. Verification is optional and only adds a “Verified student” badge to your reviews — your name is still never shown.</p><button class="btn" id="vsign">Sign in with Google</button>`;
+    st.innerHTML = `<p>Sign in with Google first. Only verified students can review colleges. After verifying you can post anonymously or with your name.</p><button class="btn" id="vsign">Sign in with Google</button>`;
     $("vsign").onclick = () => signIn().catch(() => {});
     return;
   }
@@ -58,7 +60,8 @@ async function show(u) {
   ]);
   if (m && m.exists() && m.data().verified) {
     $("vform").classList.add("hide");
-    st.innerHTML = `<p class="note">✓ You're verified as a student of <b>${esc(nameOf(m.data().college))}</b>. Your reviews of this college show the “Verified student” badge.</p>`;
+    st.innerHTML = `<p class="note">✓ You're verified as a student of <b>${esc(nameOf(m.data().college))}</b>. You can now review it — anonymously or with your name.</p>
+      <a class="btn" href="/${m.data().college}#rate">Write your review</a>`;
     return;
   }
   if (v && v.exists()) {
