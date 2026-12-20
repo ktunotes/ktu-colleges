@@ -298,3 +298,10 @@ a.reel-cta:hover{text-decoration:none;border-color:var(--blue)}
 .sub-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
 .sub-head h3{margin:0;font-size:16px}
 #reelform{margin-bottom:12px;padding:14px;border:1px solid var(--line);border-radius:12px}
+.say-body:has(.reel-cta):has(.review-cta){display:grid;grid-template-columns:200px 1fr;gap:14px}
+.say-body:has(.reel-cta):has(.review-cta) .reels{margin:0;padding:0}
+.say-body:has(.reel-cta):has(.review-cta) .rgrid{grid-template-columns:1fr}
+.review-cta{grid-column:1/-1;justify-content:center;padding:22px 24px}
+.review-cta b{font-size:19px}
+.rgrid > .panel.empty{grid-column:1/-1}
+@media (max-width:620px){.say-body:has(.reel-cta):has(.review-cta){grid-template-columns:1fr}.say-body .reel-cta{flex-basis:100%;min-height:150px}}
