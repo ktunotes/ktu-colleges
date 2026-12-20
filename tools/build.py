@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "5"  # bump to refresh cached CSS/JS
+V = "7"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -43,7 +43,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/"><span class="logo">K</span><span>KTU Colleges<small>by KTUNotes</small></span></a>
-    <nav><a href="/">All colleges</a><a href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <nav><a href="/ranking">Ranking</a><a href="/#all">All colleges</a><a href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -75,31 +75,138 @@ def is_gov(c):
 
 
 # ── Home ──────────────────────────────────────────────────────────
-cards = "".join(
-    f'<a class="card" href="/{c["id"]}"><h3>{e(c["name"])}</h3>'
-    f'<div class="meta">{e(c["place"])}, {e(c["district"])}</div></a>'
-    for c in sorted(colleges, key=lambda c: c["name"])
-)
-home_hero = """<div class="wrap hero"><h1>KTU engineering colleges, rated by students</h1>
-<p>Honest ratings for faculty, placements, labs, hostel and campus life at every KTU-affiliated college in Kerala. Reviews are anonymous; verified students get a badge.</p></div>"""
+META = json.load(open(os.path.join(ROOT, "data", "results-meta.json"), encoding="utf-8"))
+ranked = sorted([c for c in colleges if c.get("result")], key=lambda c: c["result"]["rank"])
+by_id = {c["id"]: c for c in colleges}
+
+
+def where(c):
+    return c["place"] if c["place"] == c["district"] else f'{c["place"]}, {c["district"]}'
+
+
+def rank_row(c, i=None, show_type=True):
+    r = c["result"]
+    pos = i if i is not None else r["rank"]
+    medal = {1: "gold", 2: "silver", 3: "bronze"}.get(pos, "")
+    return (f'<a class="rk" href="/{c["id"]}"><span class="rk-n {medal}">{pos}</span>'
+            f'<span class="rk-main"><b>{e(c["name"])}</b><small>{e(where(c))}'
+            f'{" · Government" if show_type and is_gov(c) else ""}</small>'
+            f'<span class="rk-bar"><i style="width:{r["pct"]}%"></i></span></span>'
+            f'<span class="rk-pct">{r["pct"]:.1f}%<small>{r["passed"]}/{r["registered"]}</small></span></a>')
+
+
+top10 = "".join(rank_row(c) for c in ranked[:10])
+gov_top = "".join(rank_row(c, i + 1, False) for i, c in enumerate([c for c in ranked if is_gov(c)][:5]))
+sf_top = "".join(rank_row(c, i + 1, False) for i, c in enumerate([c for c in ranked if not is_gov(c)][:5]))
+dist_counts = {d: sum(1 for c in colleges if c["district"] == d) for d in DISTRICTS}
+dist_chips = "".join(f'<a class="chip" href="/?d={d}#all">{d}<span>{n}</span></a>' for d, n in dist_counts.items() if n)
+def card_html(c):
+    r = c.get("result")
+    tags = f'<span class="tag {"gov" if is_gov(c) else ""}">{"Government" if is_gov(c) else "Self-financing"}</span>'
+    if c["code"]:
+        tags += f'<span class="tag code">{e(c["code"])}</span>'
+    if r:
+        tags += f'<span class="res-tag">KTU #{r["rank"]} · {r["pct"]:.1f}% pass</span>'
+    return (f'<a class="card" href="/{c["id"]}"><h3>{e(c["name"])}</h3>'
+            f'<div class="meta">{e(where(c))}{" · Since " + str(c["year"]) if c["year"] else ""}</div><div class="tags">{tags}</div></a>')
+
+
+cards = "".join(card_html(c) for c in sorted(colleges, key=lambda c: (c["result"]["rank"] if c.get("result") else 999, c["name"])))
+best = ranked[0]
+n_gov = sum(1 for c in colleges if is_gov(c))
+home_hero = f"""<div class="wrap hero hero-home">
+  <div class="hero-text">
+    <h1>Find the right KTU engineering college</h1>
+    <p>Official KTU pass results, honest student ratings and fees for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
+    <form class="hero-search" action="/#all" onsubmit="location.href='/?q='+encodeURIComponent(this.q.value)+'#all';return false">
+      <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
+      <button class="btn btn-amber" type="submit">Search</button>
+    </form>
+  </div>
+  <div class="stats">
+    <div><b>{len(colleges)}</b><span>colleges</span></div>
+    <div><b>{n_gov}</b><span>government</span></div>
+    <div><b>{META["total"]}</b><span>ranked by KTU results</span></div>
+    <div><b id="nrev">–</b><span>student reviews</span></div>
+  </div>
+</div>"""
 home_body = f"""
-<div class="filters">
-  <input id="q" type="search" placeholder="Search by college name, code or place" aria-label="Search colleges">
-  <select id="dist" aria-label="District"><option value="">All districts</option>{"".join(f"<option>{d}</option>" for d in DISTRICTS)}</select>
-  <select id="type" aria-label="Type"><option value="">Government + self-financing</option><option value="gov">Government</option><option value="sf">Self-financing</option></select>
-  <select id="sort" aria-label="Sort"><option value="name">A–Z</option><option value="rating">Top rated</option><option value="reviews">Most reviewed</option><option value="oldest">Oldest first</option></select>
-</div>
-<p class="count" id="count">{len(colleges)} colleges</p>
-<div class="grid" id="grid">{cards}</div>
+<section class="sec">
+  <div class="sec-head"><div><h2>Top colleges by KTU results</h2>
+    <p class="meta">B.Tech {META["batch"]} batch · pass percentage from KTU's official college-wise report</p></div>
+    <a class="btn btn-ghost btn-sm" href="/ranking">Full ranking →</a></div>
+  <div class="rank-grid">
+    <div class="panel rk-list">{top10}</div>
+    <div class="side-ranks">
+      <div class="panel"><h3>Top government</h3><div class="rk-list compact">{gov_top}</div></div>
+      <div class="panel"><h3>Top self-financing</h3><div class="rk-list compact">{sf_top}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="toprated-sec">
+  <div class="sec-head"><div><h2>Top rated by students</h2><p class="meta">From verified and anonymous student reviews</p></div></div>
+  <div class="grid" id="toprated"><div class="panel empty">Studied at a KTU college? <a href="#all">Find your college</a> and be the first to rate it.</div></div>
+</section>
+
+<section class="sec">
+  <div class="sec-head"><div><h2>Browse by district</h2></div></div>
+  <div class="chips">{dist_chips}</div>
+</section>
+
+<section class="sec" id="all">
+  <div class="sec-head"><div><h2>All colleges</h2></div></div>
+  <div class="filters">
+    <input id="q" type="search" placeholder="Search by college name, code or place" aria-label="Search colleges">
+    <select id="dist" aria-label="District"><option value="">All districts</option>{"".join(f"<option>{d}</option>" for d in DISTRICTS)}</select>
+    <select id="type" aria-label="Type"><option value="">Government + self-financing</option><option value="gov">Government</option><option value="sf">Self-financing</option></select>
+    <select id="sort" aria-label="Sort"><option value="results">KTU results</option><option value="rating">Student rating</option><option value="reviews">Most reviewed</option><option value="name">A–Z</option><option value="oldest">Oldest first</option></select>
+  </div>
+  <p class="count" id="count">{len(colleges)} colleges</p>
+  <div class="grid" id="grid">{cards}</div>
+</section>
+<p class="meta src">Results source: {e(META["source"])}. Colleges with fewer than 100 registered students aren't ranked by KTU.</p>
 """
 ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Colleges by KTUNotes", "url": SITE + "/"}
 write("index.html", page(
-    "KTU Colleges – Student Ratings & Reviews of Kerala Engineering Colleges",
-    f"Compare all {len(colleges)} KTU-affiliated engineering colleges in Kerala. Student ratings for faculty, placements, labs, hostel and campus life, plus fees reported by students.",
+    "KTU College Ranking 2025 by Results, Ratings & Reviews | Kerala Engineering Colleges",
+    f"KTU college ranking by official B.Tech pass percentage ({META['batch']} batch), plus student ratings, reviews and fees for all {len(colleges)} KTU engineering colleges in Kerala. #1: {best['name']} ({best['result']['pct']}%).",
     home_body, "/", hero=home_hero,
     script=f'<script type="module" src="/assets/home.js?v={V}"></script>',
     extra_head=f'<script type="application/ld+json">{json.dumps(ld_home)}</script>',
 ))
+
+# ── Full ranking page ────────────────────────────────────────────
+rows = "".join(
+    f'<tr data-d="{e(c["district"])}" data-t="{"gov" if is_gov(c) else "sf"}"><td class="num">{c["result"]["rank"]}</td>'
+    f'<td><a href="/{c["id"]}">{e(c["name"])}</a><div class="meta">{e(where(c))} · {"Government" if is_gov(c) else "Self-financing"}</div></td>'
+    f'<td class="num">{c["result"]["registered"]}</td><td class="num">{c["result"]["passed"]}</td>'
+    f'<td class="num"><b>{c["result"]["pct"]:.2f}%</b><span class="rk-bar"><i style="width:{c["result"]["pct"]}%"></i></span></td></tr>'
+    for c in ranked
+)
+unm = "".join(f"<li>{e(n.title())}</li>" for n in META.get("unmatched", []))
+rank_body = f"""
+<section class="panel" style="margin:18px 0">
+  <div class="filters" style="margin:0 0 12px;grid-template-columns:200px 220px">
+    <select id="rdist" aria-label="District"><option value="">All districts</option>{"".join(f"<option>{d}</option>" for d in DISTRICTS)}</select>
+    <select id="rtype" aria-label="Type"><option value="">Government + self-financing</option><option value="gov">Government</option><option value="sf">Self-financing</option></select>
+  </div>
+  <div class="tablewrap"><table class="rtable">
+    <thead><tr><th class="num">Rank</th><th>College</th><th class="num">Registered</th><th class="num">Passed</th><th class="num">Pass %</th></tr></thead>
+    <tbody id="rbody">{rows}</tbody></table></div>
+  <p class="meta" style="margin-top:12px">Source: {e(META["source"])}. Rank is KTU's order. {"Also in KTU's list but not matched to one college here: <ul>" + unm + "</ul>" if unm else ""}</p>
+</section>
+<script>
+(function(){{var d=document.getElementById('rdist'),t=document.getElementById('rtype');
+function f(){{document.querySelectorAll('#rbody tr').forEach(function(r){{r.style.display=((!d.value||r.dataset.d===d.value)&&(!t.value||r.dataset.t===t.value))?'':'none';}});}}
+d.onchange=f;t.onchange=f;}})();
+</script>
+"""
+write("ranking.html", page(
+    f"KTU College Ranking by B.Tech Pass Percentage ({META['batch']}) | KTU Colleges",
+    f"All {len(ranked)} KTU engineering colleges ranked by official B.Tech pass percentage for the {META['batch']} batch, with registered and passed students.",
+    rank_body, "/ranking",
+    hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Ranking</div><h1>KTU college ranking by results</h1><p>B.Tech {META["batch"]} batch · official KTU college-wise pass percentage</p></div>'))
 
 # ── College pages ────────────────────────────────────────────────
 for d in ("c", "verify", "admin", "privacy"):
@@ -116,9 +223,19 @@ for c in colleges:
     facts = [("College code", c["code"]), ("Location", loc), ("District", c["district"]),
              ("Established", str(c["year"]) if c["year"] else ""), ("Type", c["type"]), ("Managed by", c["management"])]
     facts_html = "".join(f"<dt>{k}</dt><dd>{e(v)}</dd>" for k, v in facts if v)
+    r = c.get("result")
+    if r:
+        res_html = (f'<div class="res"><div class="res-rank">#{r["rank"]}<small>of {META["total"]}</small></div>'
+                    f'<div><div class="res-pct">{r["pct"]:.2f}% pass</div>'
+                    f'<span class="rk-bar"><i style="width:{r["pct"]}%"></i></span>'
+                    f'<div class="meta">{r["passed"]} of {r["registered"]} students passed · B.Tech {META["batch"]} batch</div></div></div>'
+                    f'<p class="meta" style="margin:10px 0 0">Source: KTU college-wise pass percentage report. <a href="/ranking">See full ranking</a></p>')
+    else:
+        res_html = f'<p class="meta">Not in KTU\'s {META["batch"]} college-wise pass list (KTU ranked only colleges with 100 or more registered students). <a href="/ranking">See ranking</a></p>'
     body = f"""
 <div class="layout">
   <div>
+    <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2>{res_html}</section>
     <section class="panel" style="margin-bottom:18px"><h2>Student ratings</h2><div id="summary"><p class="meta">Loading ratings…</p></div></section>
     <section class="panel"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
   </div>
@@ -154,8 +271,9 @@ for c in colleges:
     if c["year"]:
         ld["foundingDate"] = str(c["year"])
     write(f'{c["id"]}.html', page(
-        f'{c["name"]} – Reviews, Ratings, Fees & Placements | KTU Colleges',
-        f'Student ratings and reviews of {c["name"]}, {loc} (KTU code {c["code"]}): faculty, placements, labs, hostel, campus life and fees.',
+        f'{c["name"]} – KTU Result, Reviews, Fees & Placements | KTU Colleges',
+        (f'{c["name"]}, {loc}: KTU rank #{r["rank"]} with {r["pct"]}% B.Tech pass ({META["batch"]}). ' if r else f'{c["name"]}, {loc}. ')
+        + 'Student ratings and reviews of faculty, placements, labs, hostel, campus life and fees.',
         body, f'/{c["id"]}', hero=hero,
         script=f'<script type="module" src="/assets/college.js?v={V}"></script>',
         extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
@@ -214,7 +332,7 @@ write("404.html", page("Page not found | KTU Colleges", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/ranking"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
