@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "7"  # bump to refresh cached CSS/JS
+V = "8"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -117,7 +117,8 @@ n_gov = sum(1 for c in colleges if is_gov(c))
 home_hero = f"""<div class="wrap hero hero-home">
   <div class="hero-text">
     <h1>Find the right KTU engineering college</h1>
-    <p>Official KTU pass results, honest student ratings and fees for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
+    <p>Official KTU pass results and honest reviews for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
+    <p class="hero-badge">✓ Reviews only from verified students — posted anonymously or with their name</p>
     <form class="hero-search" action="/#all" onsubmit="location.href='/?q='+encodeURIComponent(this.q.value)+'#all';return false">
       <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
       <button class="btn btn-amber" type="submit">Search</button>
@@ -145,7 +146,8 @@ home_body = f"""
 </section>
 
 <section class="sec" id="toprated-sec">
-  <div class="sec-head"><div><h2>Top rated by students</h2><p class="meta">From verified and anonymous student reviews</p></div></div>
+  <div class="sec-head"><div><h2>Top rated by students</h2><p class="meta">Only students verified with their college ID can review · anonymous or named</p></div>
+    <a class="btn btn-ghost btn-sm" href="/verify">Verify &amp; review →</a></div>
   <div class="grid" id="toprated"><div class="panel empty">Studied at a KTU college? <a href="#all">Find your college</a> and be the first to rate it.</div></div>
 </section>
 
@@ -258,7 +260,12 @@ for c in colleges:
           <input id="fee" type="number" inputmode="numeric" min="1000" max="1000000" placeholder="e.g. 75000"></div>
         <div class="field"><label for="placement">Placements <span class="meta">optional</span></label>
           <input id="placement" maxlength="200" placeholder="e.g. 40 of 60 placed, TCS/Infosys, highest 12 LPA"></div>
-        <p class="note">Your name and email are never shown. Reviews appear as “Student” and are published after a quick check. <a href="/verify">Verify with your college ID</a> to get a “Verified student” badge.</p>
+        <fieldset class="ident">
+          <legend>Post as</legend>
+          <label><input type="radio" name="ident" value="anon" checked> <span><b>Anonymous</b><small>Shown as “Anonymous · ✓ Verified student”</small></span></label>
+          <label><input type="radio" name="ident" value="name"> <span><b>With my name</b><small>Shown as “<span id="asname">your Google name</span> · ✓ Verified student”</small></span></label>
+        </fieldset>
+        <p class="note">Every review here comes from a student verified with their college ID. Your email is never shown. Reviews are published after a quick check.</p>
         <button class="btn" type="submit">Submit review</button>
       </form>
     </section>
@@ -282,11 +289,11 @@ for c in colleges:
 
 # ── Verify ───────────────────────────────────────────────────────
 write("verify.html", page(
-    "Verify you're a student | KTU Colleges", "Upload your college ID once to get a Verified student badge on your reviews.",
+    "Verify you're a student | KTU Colleges", "Upload your college ID once to review your college on KTU Colleges, anonymously or with your name.",
     """
 <div class="layout" style="grid-template-columns:1fr"><section class="panel" style="max-width:640px">
   <h2>Verify you're a student</h2>
-  <p class="meta">Optional. Verified students get a “✓ Verified student” badge on their reviews. Your name is still never shown.</p>
+  <p class="meta">Only verified students can review colleges. Verify once, then post anonymously or with your name — every review carries a “✓ Verified student” badge.</p>
   <div id="vstatus"><p class="meta">Loading…</p></div>
   <form id="vform" class="form hide" novalidate>
     <div class="field"><label for="vcollege">Your college</label><select id="vcollege"></select></div>
@@ -321,8 +328,8 @@ write("privacy.html", page(
 <section class="panel" style="margin:18px 0 40px;max-width:760px">
   <h2>Privacy</h2>
   <p><b>Browsing</b> needs no account. To rate a college you sign in with Google; we receive your name and email address from Google, used only to manage your account and stop duplicate or fake reviews.</p>
-  <p><b>Reviews are anonymous.</b> Your ratings, review text, course, batch, fee and placement details are shown publicly without your name or email. You can edit or delete your review at any time. Reviews are checked before they're published.</p>
-  <p><b>College ID photos</b> (optional) are visible only to KTUNotes admins and are deleted as soon as they've been checked. We keep only whether you're verified and for which college. You can withdraw a waiting photo at any time on the Verify page.</p>
+  <p><b>Only verified students can review.</b> You verify once by uploading your college ID. When you post, you choose: <b>anonymous</b> (no name shown) or <b>with your name</b> (your Google account name is shown). Your email is never shown. Ratings, review text, course, batch, fee and placement details are public. You can edit or delete your review at any time. Reviews are checked before they're published.</p>
+  <p><b>College ID photos</b> are visible only to KTUNotes admins and are deleted as soon as they've been checked. We keep only whether you're verified and for which college. You can withdraw a waiting photo at any time on the Verify page.</p>
   <p>Data is stored in Google Firebase (Firestore, Mumbai region) under the KTUNotes project. We don't sell data or show it to colleges.</p>
   <p><b>Delete your account and data:</b> delete your reviews from each college page, then email <a href="mailto:ktunotes.in@gmail.com?subject=Delete%20my%20KTU%20Colleges%20account">ktunotes.in@gmail.com</a> from the same Google account; we delete everything within 7 days. See also the <a href="https://ktunotes.in/privacy-policy/">KTUNotes privacy policy</a>.</p>
 </section>""", "/privacy"))
