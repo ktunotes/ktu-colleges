@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "8"  # bump to refresh cached CSS/JS
+V = "9"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -42,8 +42,8 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <body{body_attr}>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/"><span class="logo">K</span><span>KTU Colleges<small>by KTUNotes</small></span></a>
-    <nav><a href="/ranking">Ranking</a><a href="/#all">All colleges</a><a href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
+    <nav><a href="/#all">Colleges</a><a href="/ranking">Ranking</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -116,8 +116,8 @@ best = ranked[0]
 n_gov = sum(1 for c in colleges if is_gov(c))
 home_hero = f"""<div class="wrap hero hero-home">
   <div class="hero-text">
-    <h1>Find the right KTU engineering college</h1>
-    <p>Official KTU pass results and honest reviews for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
+    <h1>Everything about KTU colleges, from students</h1>
+    <p>Official KTU results, reviews, events, feedback and answers for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
     <p class="hero-badge">✓ Reviews only from verified students — posted anonymously or with their name</p>
     <form class="hero-search" action="/#all" onsubmit="location.href='/?q='+encodeURIComponent(this.q.value)+'#all';return false">
       <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
@@ -141,6 +141,21 @@ home_body = f"""
     <div class="side-ranks">
       <div class="panel"><h3>Top government</h3><div class="rk-list compact">{gov_top}</div></div>
       <div class="panel"><h3>Top self-financing</h3><div class="rk-list compact">{sf_top}</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="two-col">
+    <div>
+      <div class="sec-head"><div><h2>Upcoming events</h2><p class="meta">Fests, hackathons and workshops posted by verified students</p></div>
+        <a class="btn btn-ghost btn-sm" href="/events">All events →</a></div>
+      <div class="panel" id="hevents"><p class="empty">No upcoming events yet. Verified students can post their college's fests and workshops.</p></div>
+    </div>
+    <div>
+      <div class="sec-head"><div><h2>Latest questions</h2><p class="meta">Answered by verified students</p></div>
+        <a class="btn btn-ghost btn-sm" href="/qa">All Q&amp;A →</a></div>
+      <div class="panel qlist" id="hqa"><p class="empty">No questions yet. Open any college and ask.</p></div>
     </div>
   </div>
 </section>
@@ -169,7 +184,7 @@ home_body = f"""
 </section>
 <p class="meta src">Results source: {e(META["source"])}. Colleges with fewer than 100 registered students aren't ranked by KTU.</p>
 """
-ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Colleges by KTUNotes", "url": SITE + "/"}
+ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Campus by KTUNotes", "url": SITE + "/"}
 write("index.html", page(
     "KTU College Ranking 2025 by Results, Ratings & Reviews | Kerala Engineering Colleges",
     f"KTU college ranking by official B.Tech pass percentage ({META['batch']} batch), plus student ratings, reviews and fees for all {len(colleges)} KTU engineering colleges in Kerala. #1: {best['name']} ({best['result']['pct']}%).",
@@ -205,7 +220,7 @@ d.onchange=f;t.onchange=f;}})();
 </script>
 """
 write("ranking.html", page(
-    f"KTU College Ranking by B.Tech Pass Percentage ({META['batch']}) | KTU Colleges",
+    f"KTU College Ranking by B.Tech Pass Percentage ({META['batch']}) | KTU Campus",
     f"All {len(ranked)} KTU engineering colleges ranked by official B.Tech pass percentage for the {META['batch']} batch, with registered and passed students.",
     rank_body, "/ranking",
     hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Ranking</div><h1>KTU college ranking by results</h1><p>B.Tech {META["batch"]} batch · official KTU college-wise pass percentage</p></div>'))
@@ -239,7 +254,52 @@ for c in colleges:
   <div>
     <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2>{res_html}</section>
     <section class="panel" style="margin-bottom:18px"><h2>Student ratings</h2><div id="summary"><p class="meta">Loading ratings…</p></div></section>
-    <section class="panel"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
+    <section class="panel" style="margin-bottom:18px"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
+    <section class="panel" id="community">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-tab="events">Events <span id="nev"></span></button>
+        <button data-tab="feedback">Feedback <span id="nfb"></span></button>
+        <button data-tab="qa">Q&amp;A <span id="nqa"></span></button>
+      </div>
+      <div class="ctab" id="events">
+        <div id="evgate"></div>
+        <form id="evform" class="form hide" novalidate>
+          <div class="field"><label for="evtitle">Event name</label><input id="evtitle" maxlength="120" placeholder="e.g. Dhwani 2026 – National Tech Fest"></div>
+          <div class="two"><div class="field"><label for="evkind">Type</label><select id="evkind"></select></div>
+            <div class="field"><label for="evmode">Mode</label><select id="evmode"><option>On campus</option><option>Online</option><option>Hybrid</option></select></div></div>
+          <div class="two"><div class="field"><label for="evstart">Starts</label><input id="evstart" type="date"></div>
+            <div class="field"><label for="evend">Ends <span class="meta">optional</span></label><input id="evend" type="date"></div></div>
+          <div class="field"><label for="evvenue">Venue <span class="meta">optional</span></label><input id="evvenue" maxlength="120" placeholder="e.g. Main auditorium"></div>
+          <div class="field"><label for="evdesc">About the event</label><textarea id="evdesc" maxlength="2000" placeholder="What's happening, who can join, prizes, fees…"></textarea></div>
+          <div class="field"><label for="evlink">Registration or details link <span class="meta">optional</span></label><input id="evlink" type="url" maxlength="300" placeholder="https://…"></div>
+          <p class="note">Events are published after a quick check.</p>
+          <button class="btn" type="submit">Post event</button>
+        </form>
+        <div id="evlist"><p class="meta">Loading events…</p></div>
+      </div>
+      <div class="ctab hide" id="feedback">
+        <p class="meta" style="margin-top:0">Specific feedback from verified students: exams, labs, hostel, administration and more.</p>
+        <div id="fbgate"></div>
+        <form id="fbform" class="form hide" novalidate>
+          <div class="field"><label for="fbtopic">Topic</label><select id="fbtopic"></select></div>
+          <div class="field"><label for="fbtext">Your feedback</label><textarea id="fbtext" maxlength="1500" placeholder="What works, what should change? Be specific and fair. Don't name teachers or students."></textarea></div>
+          <div id="fbident"></div>
+          <p class="note">Your email is never shown. Feedback is published after a quick check.</p>
+          <button class="btn" type="submit">Send feedback</button>
+        </form>
+        <div class="chips fbfilter" id="fbfilter"></div>
+        <div id="fblist"><p class="meta">Loading feedback…</p></div>
+      </div>
+      <div class="ctab hide" id="qa">
+        <div id="qagate"></div>
+        <form id="qaform" class="form hide" novalidate>
+          <div class="field"><label for="qatext">Ask a question about this college</label><textarea id="qatext" maxlength="500" style="min-height:80px" placeholder="e.g. How strict is attendance? Is the hostel available for first years?"></textarea></div>
+          <div id="qaident"></div>
+          <button class="btn btn-sm" type="submit">Ask</button>
+        </form>
+        <div id="qalist"><p class="meta">Loading questions…</p></div>
+      </div>
+    </section>
   </div>
   <aside>
     <section class="panel" style="margin-bottom:18px"><h2>About</h2><dl class="facts">{facts_html}</dl></section>
@@ -278,18 +338,18 @@ for c in colleges:
     if c["year"]:
         ld["foundingDate"] = str(c["year"])
     write(f'{c["id"]}.html', page(
-        f'{c["name"]} – KTU Result, Reviews, Fees & Placements | KTU Colleges',
+        f'{c["name"]} – KTU Result, Reviews, Fees & Placements | KTU Campus',
         (f'{c["name"]}, {loc}: KTU rank #{r["rank"]} with {r["pct"]}% B.Tech pass ({META["batch"]}). ' if r else f'{c["name"]}, {loc}. ')
-        + 'Student ratings and reviews of faculty, placements, labs, hostel, campus life and fees.',
+        + 'Student reviews, events, feedback and Q&A on faculty, placements, labs, hostel and fees.',
         body, f'/{c["id"]}', hero=hero,
-        script=f'<script type="module" src="/assets/college.js?v={V}"></script>',
+        script=f'<script type="module" src="/assets/college.js?v={V}"></script><script type="module" src="/assets/community.js?v={V}"></script>',
         extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
         body_attr=f' data-college="{c["id"]}"',
     ))
 
 # ── Verify ───────────────────────────────────────────────────────
 write("verify.html", page(
-    "Verify you're a student | KTU Colleges", "Upload your college ID once to review your college on KTU Colleges, anonymously or with your name.",
+    "Verify you're a student | KTU Campus", "Upload your college ID once to review your college on KTU Campus, anonymously or with your name.",
     """
 <div class="layout" style="grid-template-columns:1fr"><section class="panel" style="max-width:640px">
   <h2>Verify you're a student</h2>
@@ -311,12 +371,15 @@ write("verify.html", page(
 
 # ── Admin ────────────────────────────────────────────────────────
 write("admin.html", page(
-    "Admin | KTU Colleges", "Admin", """
+    "Admin | KTU Campus", "Admin", """
 <div style="margin:18px 0 40px">
   <div id="agate" class="panel"><p class="meta">Loading…</p></div>
   <div id="apanel" class="hide" style="display:grid;gap:18px">
     <section class="panel"><h2>Reviews waiting (<span id="nrev">0</span>)</h2><div id="areviews"></div></section>
     <section class="panel"><h2>ID verifications waiting (<span id="nver">0</span>)</h2><div id="aver"></div></section>
+    <section class="panel"><h2>Events waiting (<span id="n-events">0</span>)</h2><div id="q-events"></div></section>
+    <section class="panel"><h2>Feedback waiting (<span id="n-feedback">0</span>)</h2><div id="q-feedback"></div></section>
+    <section class="panel"><h2>Questions waiting (<span id="n-questions">0</span>)</h2><div id="q-questions"></div></section>
     <section class="panel"><h2>Published reviews</h2><select id="pcol" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit"></select><div id="apub"></div></section>
   </div>
 </div>""", "/admin", script=f'<script type="module" src="/assets/admin.js?v={V}"></script>',
@@ -324,22 +387,55 @@ write("admin.html", page(
 
 # ── Privacy ──────────────────────────────────────────────────────
 write("privacy.html", page(
-    "Privacy | KTU Colleges", "How KTU Colleges by KTUNotes handles sign-ins, reviews and ID photos.", """
+    "Privacy | KTU Campus", "How KTU Campus by KTUNotes handles sign-ins, reviews and ID photos.", """
 <section class="panel" style="margin:18px 0 40px;max-width:760px">
   <h2>Privacy</h2>
   <p><b>Browsing</b> needs no account. To rate a college you sign in with Google; we receive your name and email address from Google, used only to manage your account and stop duplicate or fake reviews.</p>
   <p><b>Only verified students can review.</b> You verify once by uploading your college ID. When you post, you choose: <b>anonymous</b> (no name shown) or <b>with your name</b> (your Google account name is shown). Your email is never shown. Ratings, review text, course, batch, fee and placement details are public. You can edit or delete your review at any time. Reviews are checked before they're published.</p>
+  <p><b>Events, feedback, questions and answers</b> work the same way: feedback and answers come only from verified students of that college, and you choose anonymous or named for feedback, questions and answers. Events, feedback and questions are checked before they're published. Admins may hide anything that breaks the rules.</p>
   <p><b>College ID photos</b> are visible only to KTUNotes admins and are deleted as soon as they've been checked. We keep only whether you're verified and for which college. You can withdraw a waiting photo at any time on the Verify page.</p>
   <p>Data is stored in Google Firebase (Firestore, Mumbai region) under the KTUNotes project. We don't sell data or show it to colleges.</p>
   <p><b>Delete your account and data:</b> delete your reviews from each college page, then email <a href="mailto:ktunotes.in@gmail.com?subject=Delete%20my%20KTU%20Colleges%20account">ktunotes.in@gmail.com</a> from the same Google account; we delete everything within 7 days. See also the <a href="https://ktunotes.in/privacy-policy/">KTUNotes privacy policy</a>.</p>
 </section>""", "/privacy"))
 
+# ── Events + Q&A ─────────────────────────────────────────────────
+dist_opts = "".join(f"<option>{d}</option>" for d in DISTRICTS)
+write("events.html", page(
+    "KTU College Events, Tech Fests & Hackathons | KTU Campus",
+    "Upcoming tech fests, hackathons, workshops and cultural fests at KTU engineering colleges in Kerala, posted by verified students.",
+    f"""
+<section class="sec">
+  <div class="filters" style="grid-template-columns:200px 200px auto 1fr">
+    <select id="ekind" aria-label="Event type"></select>
+    <select id="edist" aria-label="District"><option value="">All districts</option>{dist_opts}</select>
+    <label class="row" style="font-size:14px"><input type="checkbox" id="epast"> Past events</label>
+    <a class="btn btn-sm" id="epost" href="/verify" style="justify-self:end">+ Post your college's event</a>
+  </div>
+  <p class="count" id="ecount"></p>
+  <div class="panel" id="elist"><p class="meta">Loading events…</p></div>
+</section>""", "/events",
+    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Events</div><h1>Events at KTU colleges</h1><p>Tech fests, hackathons, workshops and cultural fests, posted by verified students</p></div>',
+    script=f'<script type="module" src="/assets/events.js?v={V}"></script>'))
+write("qa.html", page(
+    "KTU College Q&A – Ask Students About Any College | KTU Campus",
+    "Ask anything about a KTU engineering college — attendance, hostel, placements, faculty — and get answers from verified students of that college.",
+    """
+<section class="sec">
+  <div class="panel" style="margin-bottom:18px"><h2>Ask about a college</h2>
+    <p class="meta">Pick the college. Your question goes on its page, where verified students of that college answer.</p>
+    <select id="qcol" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);font:inherit"></select></div>
+  <div class="sec-head"><div><h2>Latest questions</h2></div></div>
+  <div class="panel qlist" id="qlist"><p class="meta">Loading…</p></div>
+</section>""", "/qa",
+    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Q&amp;A</div><h1>Questions &amp; answers</h1><p>Ask about any KTU college. Verified students of that college answer.</p></div>',
+    script=f'<script type="module" src="/assets/qa.js?v={V}"></script>'))
+
 # ── 404, sitemap, robots ─────────────────────────────────────────
-write("404.html", page("Page not found | KTU Colleges", "Page not found.",
+write("404.html", page("Page not found | KTU Campus", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/", SITE + "/ranking"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/ranking", SITE + "/events", SITE + "/qa"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
