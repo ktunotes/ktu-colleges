@@ -1,0 +1,144 @@
+// Admin: approve/reject reviews and ID verifications; keeps meta/stats up to date.
+import { db, onUser, signIn, isAdmin, esc, toast, stars, fmtINR, CATS } from "./app.js";
+import {
+  doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+const colleges = await fetch("/data/colleges.json").then((r) => r.json());
+const nameOf = (id) => (colleges.find((c) => c.id === id) || {}).name || id;
+
+/** Recounts one college's approved reviews into meta/stats.colleges[id]. */
+async function recompute(collegeId) {
+  const snap = await getDocs(query(collection(db, "reviews"), where("college", "==", collegeId), where("status", "==", "approved")));
+  const rows = snap.docs.map((d) => d.data());
+  let entry = null;
+  if (rows.length) {
+    const cat = {};
+    CATS.forEach(([k]) => {
+      const v = rows.map((r) => (r.ratings || {})[k]).filter((x) => x > 0);
+      if (v.length) cat[k] = Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10;
+    });
+    const avg = Math.round((rows.reduce((a, r) => a + (r.overall || 0), 0) / rows.length) * 10) / 10;
+    const fees = rows.map((r) => r.fee).filter((x) => x > 0).sort((a, b) => a - b);
+    entry = { n: rows.length, avg, cat };
+    if (fees.length) entry.fee = { n: fees.length, median: fees[Math.floor(fees.length / 2)] };
+  }
+  const ref = doc(db, "meta", "stats");
+  const cur = await getDoc(ref);
+  const all = cur.exists() ? cur.data().colleges || {} : {};
+  if (entry) all[collegeId] = entry; else delete all[collegeId];
+  await setDoc(ref, { colleges: all, updated: serverTimestamp() });
+}
+
+async function loadReviews() {
+  const box = $("areviews");
+  box.innerHTML = `<p class="meta">Loading…</p>`;
+  const snap = await getDocs(query(collection(db, "reviews"), where("status", "==", "pending")));
+  $("nrev").textContent = snap.size;
+  if (!snap.size) { box.innerHTML = `<p class="empty">No reviews waiting. 🎉</p>`; return; }
+  box.innerHTML = snap.docs.map((d) => {
+    const r = d.data();
+    return `<div class="adm-item" data-id="${esc(d.id)}">
+      <div><b>${esc(nameOf(r.college))}</b> · ${stars(r.overall)} ${r.overall}</div>
+      <div class="minis">${CATS.map(([k, l]) => `<span>${l}: <b>${r.ratings?.[k] || "–"}</b></span>`).join("")}</div>
+      <div class="minis">${[r.course, r.batch && r.batch + " batch", r.fee && "Fee " + fmtINR(r.fee), r.placement && "Placements: " + r.placement].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
+      <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>
+      <div class="row"><button class="btn btn-sm" data-act="ok">Approve</button><button class="btn btn-sm btn-bad" data-act="no">Reject</button></div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".adm-item").forEach((it) => {
+    const id = it.dataset.id;
+    const r = snap.docs.find((d) => d.id === id).data();
+    it.querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (b.dataset.act === "ok") {
+          const m = await getDoc(doc(db, "members", r.uid));
+          const verified = m.exists() && m.data().verified && m.data().college === r.college;
+          await updateDoc(doc(db, "reviews", id), { status: "approved", verified, reviewed: serverTimestamp() });
+        } else {
+          await updateDoc(doc(db, "reviews", id), { status: "rejected", reviewed: serverTimestamp() });
+        }
+        await recompute(r.college);
+        it.remove();
+        $("nrev").textContent = Number($("nrev").textContent) - 1;
+        toast(b.dataset.act === "ok" ? "Published." : "Rejected.");
+      } catch (e) { toast("Failed: " + (e.code || e.message)); b.disabled = false; }
+    }));
+  });
+}
+
+async function loadVerifications() {
+  const box = $("aver");
+  box.innerHTML = `<p class="meta">Loading…</p>`;
+  const snap = await getDocs(collection(db, "verifications"));
+  $("nver").textContent = snap.size;
+  if (!snap.size) { box.innerHTML = `<p class="empty">No ID photos waiting.</p>`; return; }
+  box.innerHTML = snap.docs.map((d) => {
+    const v = d.data();
+    return `<div class="adm-item" data-id="${esc(d.id)}">
+      <div>Claims: <b>${esc(nameOf(v.college))}</b></div>
+      <img src="${esc(v.img)}" alt="Submitted college ID">
+      <div class="row"><button class="btn btn-sm" data-act="ok">Verify</button>
+        <select data-reason><option>Unclear photo</option><option>Different college</option><option>Not a college ID</option><option>Expired ID</option></select>
+        <button class="btn btn-sm btn-bad" data-act="no">Reject</button></div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll(".adm-item").forEach((it) => {
+    const uid = it.dataset.id;
+    const v = snap.docs.find((d) => d.id === uid).data();
+    it.querySelectorAll("button").forEach((b) => (b.onclick = async () => {
+      b.disabled = true;
+      try {
+        if (b.dataset.act === "ok") {
+          await setDoc(doc(db, "members", uid), { verified: true, college: v.college, at: serverTimestamp() });
+          // Badge any reviews this student already wrote for that college.
+          const rs = await getDocs(query(collection(db, "reviews"), where("uid", "==", uid)));
+          for (const d of rs.docs) if (d.data().college === v.college && !d.data().verified) await updateDoc(d.ref, { verified: true });
+        } else {
+          await setDoc(doc(db, "members", uid), { verified: false, rejected: true, reason: it.querySelector("[data-reason]").value, at: serverTimestamp() });
+        }
+        await deleteDoc(doc(db, "verifications", uid)); // the photo is never kept
+        it.remove();
+        $("nver").textContent = Number($("nver").textContent) - 1;
+        toast(b.dataset.act === "ok" ? "Verified. Photo deleted." : "Rejected. Photo deleted.");
+      } catch (e) { toast("Failed: " + (e.code || e.message)); b.disabled = false; }
+    }));
+  });
+}
+
+async function loadPublished() {
+  const sel = $("pcol");
+  sel.innerHTML = `<option value="">Choose a college…</option>` + colleges.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  sel.onchange = async () => {
+    const box = $("apub");
+    if (!sel.value) { box.innerHTML = ""; return; }
+    const snap = await getDocs(query(collection(db, "reviews"), where("college", "==", sel.value), where("status", "==", "approved")));
+    box.innerHTML = snap.size ? snap.docs.map((d) => `<div class="adm-item" data-id="${esc(d.id)}">
+        <div>${stars(d.data().overall)} ${d.data().verified ? "<span class='badge'>Verified</span>" : ""}</div>
+        <p style="margin:0;white-space:pre-wrap">${esc(d.data().text)}</p>
+        <div class="row"><button class="btn btn-sm btn-bad">Unpublish</button></div></div>`).join("") : `<p class="empty">No published reviews.</p>`;
+    box.querySelectorAll(".adm-item").forEach((it) => (it.querySelector("button").onclick = async () => {
+      await updateDoc(doc(db, "reviews", it.dataset.id), { status: "rejected" });
+      await recompute(sel.value);
+      it.remove();
+      toast("Unpublished.");
+    }));
+  };
+}
+
+onUser((u) => {
+  if (!u) {
+    $("agate").innerHTML = `<p>Admins only.</p><button class="btn" id="asign">Sign in with Google</button>`;
+    $("asign").onclick = () => signIn().catch(() => {});
+    $("apanel").classList.add("hide");
+    return;
+  }
+  if (!isAdmin(u)) { $("agate").innerHTML = `<p>This page is for KTUNotes admins only.</p>`; $("apanel").classList.add("hide"); return; }
+  $("agate").innerHTML = "";
+  $("apanel").classList.remove("hide");
+  loadReviews().catch((e) => ($("areviews").innerHTML = `<p class="empty">Error: ${esc(e.code || e.message)}</p>`));
+  loadVerifications().catch((e) => ($("aver").innerHTML = `<p class="empty">Error: ${esc(e.code || e.message)}</p>`));
+  loadPublished();
+});
