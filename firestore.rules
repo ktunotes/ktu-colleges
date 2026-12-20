@@ -138,6 +138,23 @@ service cloud.firestore {
       }
     }
 
+    // Reel reviews: a link to a public Instagram Reel / YouTube Short, posted by verified students
+    // of that college and published by admins. Only the platform and video id are stored.
+    function validReel(d) {
+      return d.keys().hasOnly(['uid','college','status','anon','name','platform','vid','caption','created'])
+        && identOk(d) && d.platform in ['youtube','instagram']
+        && d.vid is string && d.vid.matches('^[A-Za-z0-9_-]{5,40}$')
+        && okText(d.caption, 0, 120);
+    }
+    match /reels/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college) && validReel(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
     // Verified-student status. Set only by admins.
     match /members/{uid} {
       allow read: if me(uid) || isAdmin();
