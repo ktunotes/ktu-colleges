@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b1b3f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='22' font-size='16' text-anchor='middle' font-family='Arial' font-weight='900' fill='%230b1b3f'>K</text></svg>">
-<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/style.css?v=8">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollegeOrUniversity", "name": "John Cox Memorial C S I Institute of Technology", "address": {"@type": "PostalAddress", "addressLocality": "Kannammoola", "addressRegion": "Kerala", "addressCountry": "IN"}, "url": "https://colleges.ktunotes.in/john-cox-memorial-c-s-i-institute-of-technology", "foundingDate": "2009"}</script>
 </head>
 <body data-college="john-cox-memorial-c-s-i-institute-of-technology">
@@ -54,7 +54,12 @@
           <input id="fee" type="number" inputmode="numeric" min="1000" max="1000000" placeholder="e.g. 75000"></div>
         <div class="field"><label for="placement">Placements <span class="meta">optional</span></label>
           <input id="placement" maxlength="200" placeholder="e.g. 40 of 60 placed, TCS/Infosys, highest 12 LPA"></div>
-        <p class="note">Your name and email are never shown. Reviews appear as “Student” and are published after a quick check. <a href="/verify">Verify with your college ID</a> to get a “Verified student” badge.</p>
+        <fieldset class="ident">
+          <legend>Post as</legend>
+          <label><input type="radio" name="ident" value="anon" checked> <span><b>Anonymous</b><small>Shown as “Anonymous · ✓ Verified student”</small></span></label>
+          <label><input type="radio" name="ident" value="name"> <span><b>With my name</b><small>Shown as “<span id="asname">your Google name</span> · ✓ Verified student”</small></span></label>
+        </fieldset>
+        <p class="note">Every review here comes from a student verified with their college ID. Your email is never shown. Reviews are published after a quick check.</p>
         <button class="btn" type="submit">Submit review</button>
       </form>
     </section>
@@ -68,7 +73,7 @@
     <span><a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
   </div>
 </footer>
-<script type="module" src="/assets/app.js?v=7"></script>
-<script type="module" src="/assets/college.js?v=7"></script>
+<script type="module" src="/assets/app.js?v=8"></script>
+<script type="module" src="/assets/college.js?v=8"></script>
 </body>
 </html>

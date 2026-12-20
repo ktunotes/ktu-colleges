@@ -24,7 +24,9 @@ service cloud.firestore {
 
     function validRating(v) { return v is int && v >= 0 && v <= 5; }
     function validReview(d) {
-      return d.keys().hasOnly(['college','uid','status','verified','ratings','overall','text','course','batch','fee','placement','created','updated'])
+      return d.keys().hasOnly(['college','uid','status','verified','anon','name','ratings','overall','text','course','batch','fee','placement','created','updated'])
+        && d.anon is bool && d.name is string
+        && (d.anon ? d.name == '' : (d.name.size() > 0 && d.name.size() <= 80 && d.name == request.auth.token.name))
         && d.college is string && d.college.size() < 120
         && d.ratings is map && d.ratings.keys().hasOnly(['faculty','placements','infrastructure','hostel','campus'])
         && validRating(d.ratings.faculty) && validRating(d.ratings.placements) && validRating(d.ratings.infrastructure)
@@ -38,19 +40,27 @@ service cloud.firestore {
         && d.placement is string && d.placement.size() <= 200;
     }
 
-    // One review per student per college: id = "<college>__<uid>". Shown without any name.
-    // Students can only ever save it as "pending"; admins publish it.
+    // Only students verified for that college (members/{uid}) can post.
+    function verifiedFor(college) {
+      let m = /databases/$(database)/documents/members/$(request.auth.uid);
+      return exists(m) && get(m).data.verified == true && get(m).data.college == college;
+    }
+
+    // One review per student per college: id = "<college>__<uid>". Posted anonymously or
+    // with the student's Google name. Students can only ever save it as "pending"; admins publish it.
     match /reviews/{rid} {
       allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
       allow create: if signedIn()
         && rid == request.resource.data.college + '__' + request.auth.uid
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.status == 'pending' && request.resource.data.verified == false
+        && request.resource.data.status == 'pending' && request.resource.data.verified == true
+        && verifiedFor(request.resource.data.college)
         && validReview(request.resource.data);
       allow update: if isAdmin() || (me(resource.data.uid)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.college == resource.data.college
-        && request.resource.data.status == 'pending' && request.resource.data.verified == false
+        && request.resource.data.status == 'pending' && request.resource.data.verified == true
+        && verifiedFor(request.resource.data.college)
         && validReview(request.resource.data));
       allow delete: if isAdmin() || me(resource.data.uid);
     }
