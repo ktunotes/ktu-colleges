@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ktunotes.in@gmail.com', 'athulps.in@gmail.com'];
+    }
+
+    // KTUNotes app backups: each signed-in student can read and write only their own document.
+    match /users/{uid} {
+      allow read, write: if me(uid);
+    }
+
+    // ── KTU Colleges site (colleges.ktunotes.in) ──
+
+    // Rating summary for every college (written by admins when they approve reviews).
+    match /meta/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    function validRating(v) { return v is int && v >= 0 && v <= 5; }
+    function validReview(d) {
+      return d.keys().hasOnly(['college','uid','status','verified','ratings','overall','text','course','batch','fee','placement','created','updated'])
+        && d.college is string && d.college.size() < 120
+        && d.ratings is map && d.ratings.keys().hasOnly(['faculty','placements','infrastructure','hostel','campus'])
+        && validRating(d.ratings.faculty) && validRating(d.ratings.placements) && validRating(d.ratings.infrastructure)
+        && validRating(d.ratings.hostel) && validRating(d.ratings.campus)
+        && d.ratings.faculty >= 1 && d.ratings.placements >= 1 && d.ratings.infrastructure >= 1 && d.ratings.campus >= 1
+        && d.overall is number && d.overall >= 1 && d.overall <= 5
+        && d.text is string && d.text.size() >= 30 && d.text.size() <= 2000
+        && d.course is string && d.course.size() <= 60
+        && d.batch is string && d.batch.size() <= 4
+        && (d.fee is int || d.fee is float) && d.fee >= 0 && d.fee <= 1000000
+        && d.placement is string && d.placement.size() <= 200;
+    }
+
+    // One review per student per college: id = "<college>__<uid>". Shown without any name.
+    // Students can only ever save it as "pending"; admins publish it.
+    match /reviews/{rid} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn()
+        && rid == request.resource.data.college + '__' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending' && request.resource.data.verified == false
+        && validReview(request.resource.data);
+      allow update: if isAdmin() || (me(resource.data.uid)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.college == resource.data.college
+        && request.resource.data.status == 'pending' && request.resource.data.verified == false
+        && validReview(request.resource.data));
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Verified-student status. Set only by admins.
+    match /members/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // College ID photos waiting to be checked. Only the student and admins can see one;
+    // admins delete it as soon as it's checked.
+    match /verifications/{uid} {
+      allow read, delete: if me(uid) || isAdmin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['uid','college','img','created'])
+        && request.resource.data.uid == uid
+        && request.resource.data.college is string && request.resource.data.college.size() < 120
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*');
+    }
+  }
+}
