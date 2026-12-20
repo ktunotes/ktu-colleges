@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>St.Thomas Institute for Science and Technology – KTU Result, Reviews, Fees &amp; Placements | KTU Colleges</title>
-<meta name="description" content="St.Thomas Institute for Science and Technology, Kazhakuttom, Thiruvananthapuram: KTU rank #81 with 31.1% B.Tech pass (2021–2025). Student ratings and reviews of faculty, placements, labs, hostel, campus life and fees.">
+<title>St.Thomas Institute for Science and Technology – KTU Result, Reviews, Fees &amp; Placements | KTU Campus</title>
+<meta name="description" content="St.Thomas Institute for Science and Technology, Kazhakuttom, Thiruvananthapuram: KTU rank #81 with 31.1% B.Tech pass (2021–2025). Student reviews, events, feedback and Q&amp;A on faculty, placements, labs, hostel and fees.">
 <link rel="canonical" href="https://colleges.ktunotes.in/st-thomas-institute-for-science-and-technology">
-<meta property="og:title" content="St.Thomas Institute for Science and Technology – KTU Result, Reviews, Fees &amp; Placements | KTU Colleges">
-<meta property="og:description" content="St.Thomas Institute for Science and Technology, Kazhakuttom, Thiruvananthapuram: KTU rank #81 with 31.1% B.Tech pass (2021–2025). Student ratings and reviews of faculty, placements, labs, hostel, campus life and fees.">
+<meta property="og:title" content="St.Thomas Institute for Science and Technology – KTU Result, Reviews, Fees &amp; Placements | KTU Campus">
+<meta property="og:description" content="St.Thomas Institute for Science and Technology, Kazhakuttom, Thiruvananthapuram: KTU rank #81 with 31.1% B.Tech pass (2021–2025). Student reviews, events, feedback and Q&amp;A on faculty, placements, labs, hostel and fees.">
 <meta property="og:url" content="https://colleges.ktunotes.in/st-thomas-institute-for-science-and-technology">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b1b3f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='22' font-size='16' text-anchor='middle' font-family='Arial' font-weight='900' fill='%230b1b3f'>K</text></svg>">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=9">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollegeOrUniversity", "name": "St.Thomas Institute for Science and Technology", "address": {"@type": "PostalAddress", "addressLocality": "Kazhakuttom", "addressRegion": "Kerala", "addressCountry": "IN"}, "url": "https://colleges.ktunotes.in/st-thomas-institute-for-science-and-technology", "foundingDate": "2010"}</script>
 </head>
 <body data-college="st-thomas-institute-for-science-and-technology">
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/"><span class="logo">K</span><span>KTU Colleges<small>by KTUNotes</small></span></a>
-    <nav><a href="/ranking">Ranking</a><a href="/#all">All colleges</a><a href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
+    <nav><a href="/#all">Colleges</a><a href="/ranking">Ranking</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   <div class="wrap hero">
   <div class="crumbs"><a href="/">All colleges</a> › <a href="/?d=Thiruvananthapuram">Thiruvananthapuram</a></div>
@@ -33,7 +33,52 @@
   <div>
     <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2><div class="res"><div class="res-rank">#81<small>of 87</small></div><div><div class="res-pct">31.10% pass</div><span class="rk-bar"><i style="width:31.1%"></i></span><div class="meta">51 of 164 students passed · B.Tech 2021–2025 batch</div></div></div><p class="meta" style="margin:10px 0 0">Source: KTU college-wise pass percentage report. <a href="/ranking">See full ranking</a></p></section>
     <section class="panel" style="margin-bottom:18px"><h2>Student ratings</h2><div id="summary"><p class="meta">Loading ratings…</p></div></section>
-    <section class="panel"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
+    <section class="panel" style="margin-bottom:18px"><h2>Reviews</h2><div id="reviews"><p class="meta">Loading reviews…</p></div></section>
+    <section class="panel" id="community">
+      <div class="ctabs" role="tablist">
+        <button class="on" data-tab="events">Events <span id="nev"></span></button>
+        <button data-tab="feedback">Feedback <span id="nfb"></span></button>
+        <button data-tab="qa">Q&amp;A <span id="nqa"></span></button>
+      </div>
+      <div class="ctab" id="events">
+        <div id="evgate"></div>
+        <form id="evform" class="form hide" novalidate>
+          <div class="field"><label for="evtitle">Event name</label><input id="evtitle" maxlength="120" placeholder="e.g. Dhwani 2026 – National Tech Fest"></div>
+          <div class="two"><div class="field"><label for="evkind">Type</label><select id="evkind"></select></div>
+            <div class="field"><label for="evmode">Mode</label><select id="evmode"><option>On campus</option><option>Online</option><option>Hybrid</option></select></div></div>
+          <div class="two"><div class="field"><label for="evstart">Starts</label><input id="evstart" type="date"></div>
+            <div class="field"><label for="evend">Ends <span class="meta">optional</span></label><input id="evend" type="date"></div></div>
+          <div class="field"><label for="evvenue">Venue <span class="meta">optional</span></label><input id="evvenue" maxlength="120" placeholder="e.g. Main auditorium"></div>
+          <div class="field"><label for="evdesc">About the event</label><textarea id="evdesc" maxlength="2000" placeholder="What's happening, who can join, prizes, fees…"></textarea></div>
+          <div class="field"><label for="evlink">Registration or details link <span class="meta">optional</span></label><input id="evlink" type="url" maxlength="300" placeholder="https://…"></div>
+          <p class="note">Events are published after a quick check.</p>
+          <button class="btn" type="submit">Post event</button>
+        </form>
+        <div id="evlist"><p class="meta">Loading events…</p></div>
+      </div>
+      <div class="ctab hide" id="feedback">
+        <p class="meta" style="margin-top:0">Specific feedback from verified students: exams, labs, hostel, administration and more.</p>
+        <div id="fbgate"></div>
+        <form id="fbform" class="form hide" novalidate>
+          <div class="field"><label for="fbtopic">Topic</label><select id="fbtopic"></select></div>
+          <div class="field"><label for="fbtext">Your feedback</label><textarea id="fbtext" maxlength="1500" placeholder="What works, what should change? Be specific and fair. Don't name teachers or students."></textarea></div>
+          <div id="fbident"></div>
+          <p class="note">Your email is never shown. Feedback is published after a quick check.</p>
+          <button class="btn" type="submit">Send feedback</button>
+        </form>
+        <div class="chips fbfilter" id="fbfilter"></div>
+        <div id="fblist"><p class="meta">Loading feedback…</p></div>
+      </div>
+      <div class="ctab hide" id="qa">
+        <div id="qagate"></div>
+        <form id="qaform" class="form hide" novalidate>
+          <div class="field"><label for="qatext">Ask a question about this college</label><textarea id="qatext" maxlength="500" style="min-height:80px" placeholder="e.g. How strict is attendance? Is the hostel available for first years?"></textarea></div>
+          <div id="qaident"></div>
+          <button class="btn btn-sm" type="submit">Ask</button>
+        </form>
+        <div id="qalist"><p class="meta">Loading questions…</p></div>
+      </div>
+    </section>
   </div>
   <aside>
     <section class="panel" style="margin-bottom:18px"><h2>About</h2><dl class="facts"><dt>College code</dt><dd>STI</dd><dt>Location</dt><dd>Kazhakuttom, Thiruvananthapuram</dd><dt>District</dt><dd>Thiruvananthapuram</dd><dt>Established</dt><dd>2010</dd><dt>Type</dt><dd>Self-financing</dd><dt>Managed by</dt><dd>The Mar Thoma Church Educational Society</dd></dl></section>
@@ -73,7 +118,7 @@
     <span><a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
   </div>
 </footer>
-<script type="module" src="/assets/app.js?v=8"></script>
-<script type="module" src="/assets/college.js?v=8"></script>
+<script type="module" src="/assets/app.js?v=9"></script>
+<script type="module" src="/assets/college.js?v=9"></script><script type="module" src="/assets/community.js?v=9"></script>
 </body>
 </html>
