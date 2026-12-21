@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /admin
 Disallow: /verify
-Sitemap: https://colleges.ktunotes.in/sitemap.xml
+Sitemap: https://campus.ktunotes.in/sitemap.xml
