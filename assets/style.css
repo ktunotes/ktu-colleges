@@ -312,3 +312,29 @@ body > main{flex:1 0 auto;width:100%}
 .filters label.row{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:0 14px;flex-wrap:nowrap;white-space:nowrap;gap:8px;cursor:pointer;min-height:46px}
 .filters input[type=checkbox]{width:auto;padding:0;margin:0;box-shadow:none;accent-color:var(--blue)}
 @media (max-width:860px){.filters label.row{justify-content:center}}
+
+/* ── Page-specific filter rows ── */
+.filters.f-rank{margin:0 0 12px;grid-template-columns:200px 240px}
+.filters.f-events{grid-template-columns:200px 200px auto 1fr}
+.filters.f-reviews{grid-template-columns:220px 1fr auto}
+.filters .f-btn{justify-self:end;align-self:center;white-space:nowrap}
+.filters .f-count{margin:0;align-self:center}
+@media (max-width:860px){
+  .filters.f-rank,.filters.f-events,.filters.f-reviews{grid-template-columns:1fr 1fr}
+  .filters .f-btn,.filters .f-count{grid-column:1/-1;justify-self:stretch}
+  .filters .f-btn{justify-content:center}
+  .filters.f-events label.row{grid-column:1/-1}
+}
+/* ── Phone header: account button stays top-right, menu scrolls without a scrollbar ── */
+@media (max-width:860px){
+  .top .bar{position:relative}
+  .top nav #account{position:absolute;right:16px;top:12px;margin:0}
+  .top nav{scrollbar-width:none;-ms-overflow-style:none}
+  .top nav::-webkit-scrollbar{display:none}
+}
+.top nav #account .btn,.top nav #account summary{white-space:nowrap}
+.tablewrap{overflow-x:auto;max-width:100%}
+@media (max-width:620px){
+  .rtable th:nth-child(3),.rtable td:nth-child(3),.rtable th:nth-child(4),.rtable td:nth-child(4){display:none}
+  .rtable td,.rtable th{padding-left:6px;padding-right:6px}
+}
