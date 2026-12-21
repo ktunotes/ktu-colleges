@@ -14,7 +14,7 @@ service cloud.firestore {
       allow read, write: if me(uid);
     }
 
-    // ── KTU Colleges site (colleges.ktunotes.in) ──
+    // ── KTU Campus site (campus.ktunotes.in) ──
 
     // Rating summary for every college (written by admins when they approve reviews).
     match /meta/{doc} {
