@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "10"  # bump to refresh cached CSS/JS
+V = "11"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -220,7 +220,7 @@ rows = "".join(
 unm = "".join(f"<li>{e(n.title())}</li>" for n in META.get("unmatched", []))
 rank_body = f"""
 <section class="panel" style="margin:18px 0">
-  <div class="filters" style="margin:0 0 12px;grid-template-columns:200px 220px">
+  <div class="filters f-rank">
     <select id="rdist" aria-label="District"><option value="">All districts</option>{"".join(f"<option>{d}</option>" for d in DISTRICTS)}</select>
     <select id="rtype" aria-label="Type"><option value="">Government + self-financing</option><option value="gov">Government</option><option value="sf">Self-financing</option></select>
   </div>
@@ -335,8 +335,7 @@ for c in colleges:
     </section>
   </div>
   <aside>
-    <section class="panel" style="margin-bottom:18px"><h2>About</h2><dl class="facts">{facts_html}</dl></section>
-    <section class="panel" id="rate">
+    <section class="panel" id="rate" style="margin-bottom:18px">
       <h2>Rate this college</h2>
       <div id="rgate"><p class="meta">Loading…</p></div>
       <div id="mine" class="hide"></div>
@@ -362,6 +361,7 @@ for c in colleges:
         <button class="btn" type="submit">Submit review</button>
       </form>
     </section>
+    <section class="panel"><h2>About</h2><dl class="facts">{facts_html}</dl></section>
   </aside>
 </div>
 """
@@ -439,11 +439,11 @@ write("events.html", page(
     "Upcoming tech fests, hackathons, workshops and cultural fests at KTU engineering colleges in Kerala, posted by verified students.",
     f"""
 <section class="sec">
-  <div class="filters" style="grid-template-columns:200px 200px auto 1fr">
+  <div class="filters f-events">
     <select id="ekind" aria-label="Event type"></select>
     <select id="edist" aria-label="District"><option value="">All districts</option>{dist_opts}</select>
     <label class="row" style="font-size:14px"><input type="checkbox" id="epast"> Past events</label>
-    <a class="btn btn-sm" id="epost" href="/verify" style="justify-self:end">+ Post your college's event</a>
+    <a class="btn btn-sm f-btn" id="epost" href="/verify">+ Post your college's event</a>
   </div>
   <p class="count" id="ecount"></p>
   <div class="panel" id="elist"><p class="meta">Loading events…</p></div>
@@ -470,10 +470,10 @@ write("reviews.html", page(
     "Honest reviews and Instagram/YouTube reel reviews of KTU engineering colleges in Kerala, only from students verified with their college ID.",
     f"""
 <section class="sec">
-  <div class="filters" style="grid-template-columns:220px 1fr auto">
+  <div class="filters f-reviews">
     <select id="rvdist" aria-label="District"><option value="">All districts</option>{dist_opts}</select>
-    <p class="count" id="rvcount" style="margin:0;align-self:center"></p>
-    <a class="btn btn-sm" data-mycollege href="/verify">★ Review your college</a>
+    <p class="count f-count" id="rvcount"></p>
+    <a class="btn btn-sm f-btn" data-mycollege href="/verify">★ Review your college</a>
   </div>
   <div class="sec-head"><div><h2>🎬 Reel reviews</h2><p class="meta">Tap to play. Videos stay on Instagram / YouTube.</p></div></div>
   <div class="reels" id="rvreels"><p class="meta">Loading…</p></div>
