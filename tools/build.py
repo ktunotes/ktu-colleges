@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "11"  # bump to refresh cached CSS/JS
+V = "12"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -34,6 +34,14 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{canon}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="KTU Campus">
+<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="theme-color" content="#0b1b3f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='22' font-size='16' text-anchor='middle' font-family='Arial' font-weight='900' fill='%230b1b3f'>K</text></svg>">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
@@ -202,7 +210,7 @@ home_body = f"""
 """
 ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Campus by KTUNotes", "url": SITE + "/"}
 write("index.html", page(
-    "KTU College Ranking 2025 by Results, Ratings & Reviews | Kerala Engineering Colleges",
+    f"KTU College Ranking by Results ({META['batch']}), Reviews & Events | KTU Campus",
     f"KTU college ranking by official B.Tech pass percentage ({META['batch']} batch), plus student ratings, reviews and fees for all {len(colleges)} KTU engineering colleges in Kerala. #1: {best['name']} ({best['result']['pct']}%).",
     home_body, "/", hero=home_hero,
     script=f'<script type="module" src="/assets/home.js?v={V}"></script>',
