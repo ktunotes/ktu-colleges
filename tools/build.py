@@ -7,13 +7,14 @@ sitemap.xml and robots.txt. Commit the output; GitHub Pages serves it as is.
 """
 import html
 import json
+import re
 import os
 import shutil
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "12"  # bump to refresh cached CSS/JS
+V = "13"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -51,7 +52,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
-    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -84,6 +85,31 @@ def is_gov(c):
 
 # ── Home ──────────────────────────────────────────────────────────
 META = json.load(open(os.path.join(ROOT, "data", "results-meta.json"), encoding="utf-8"))
+_kp = os.path.join(ROOT, "data", "keam.json")
+KEAM = json.load(open(_kp, encoding="utf-8")) if os.path.exists(_kp) else None
+KEAM_CATS = [("sm", "State merit"), ("ez", "Ezhava"), ("mu", "Muslim"), ("bh", "OBH"), ("la", "Latin Catholic"), ("dv", "Dheevara"),
+             ("vk", "Viswakarma"), ("bx", "OBX"), ("kn", "Kusavan"), ("ku", "Kudumbi"), ("sc", "SC"), ("st", "ST"), ("ew", "EWS")]
+
+
+def keam_rows(c):
+    if not KEAM:
+        return []
+    return sorted([r for r in KEAM["rows"] if r.get("cid") == c["id"]], key=lambda r: r["course"])
+
+
+def keam_table(c):
+    rows = keam_rows(c)
+    if not rows:
+        return ""
+    cats = [k for k, _ in KEAM_CATS if any(r.get(k) for r in rows)]
+    head = "".join(f'<th title="{dict(KEAM_CATS)[k]}">{k.upper()}</th>' for k in cats)
+    body = "".join(
+        f'<tr><th scope="row">{e(r["course"])}</th>' + "".join(f'<td>{r[k]:,}</td>' if r.get(k) else "<td>–</td>" for k in cats) + "</tr>"
+        for r in rows)
+    return (f'<section class="panel" id="keam" style="margin-bottom:18px"><h2>KEAM last ranks</h2>'
+            f'<p class="meta" style="margin-top:0">Last rank allotted in each branch and category — {e(KEAM["round"])} (CEE Kerala). '
+            f'SM = State merit. A dash means no seat was allotted in that category. <a href="/keam?c={c["id"]}">Check your chances →</a></p>'
+            f'<div class="tablewrap"><table class="keam"><thead><tr><th>Branch</th>{head}</tr></thead><tbody>{body}</tbody></table></div></section>')
 ranked = sorted([c for c in colleges if c.get("result")], key=lambda c: c["result"]["rank"])
 by_id = {c["id"]: c for c in colleges}
 
@@ -96,7 +122,7 @@ def rank_row(c, i=None, show_type=True):
     r = c["result"]
     pos = i if i is not None else r["rank"]
     medal = {1: "gold", 2: "silver", 3: "bronze"}.get(pos, "")
-    return (f'<a class="rk" href="/{c["id"]}"><span class="rk-n {medal}">{pos}</span>'
+    return (f'<a class="rk" data-id="{c["id"]}" href="/{c["id"]}"><span class="rk-n {medal}">{pos}</span>'
             f'<span class="rk-main"><b>{e(c["name"])}</b><small>{e(where(c))}'
             f'{" · Government" if show_type and is_gov(c) else ""}</small>'
             f'<span class="rk-bar"><i style="width:{r["pct"]}%"></i></span></span>'
@@ -107,7 +133,15 @@ top10 = "".join(rank_row(c) for c in ranked[:10])
 gov_top = "".join(rank_row(c, i + 1, False) for i, c in enumerate([c for c in ranked if is_gov(c)][:5]))
 sf_top = "".join(rank_row(c, i + 1, False) for i, c in enumerate([c for c in ranked if not is_gov(c)][:5]))
 dist_counts = {d: sum(1 for c in colleges if c["district"] == d) for d in DISTRICTS}
-dist_chips = "".join(f'<a class="chip" href="/?d={d}#all">{d}<span>{n}</span></a>' for d, n in dist_counts.items() if n)
+def slug(t):
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+
+
+def best_path(d):
+    return f"best-engineering-colleges-in-{slug(d)}"
+
+
+dist_chips = "".join(f'<a class="chip" href="/{best_path(d)}">{d}<span>{n}</span></a>' for d, n in dist_counts.items() if n)
 def card_html(c):
     r = c.get("result")
     tags = f'<span class="tag {"gov" if is_gov(c) else ""}">{"Government" if is_gov(c) else "Self-financing"}</span>'
@@ -131,7 +165,7 @@ home_hero = f"""<div class="wrap hero hero-home">
       <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
       <button class="btn btn-amber" type="submit">Search</button>
     </form>
-    <div class="hero-ctas"><a class="btn btn-amber" data-mycollege href="/verify">★ Review your college</a><a class="btn btn-light" href="/reviews">🎬 Watch reel reviews</a></div>
+    <div class="hero-ctas"><a class="btn btn-amber" data-mycollege href="/verify">★ Review your college</a><a class="btn btn-light" href="/keam">🎯 KEAM rank predictor</a><a class="btn btn-light" href="/reviews">🎬 Reel reviews</a></div>
   </div>
   <div class="stats">
     <div><b>{len(colleges)}</b><span>colleges</span></div>
@@ -141,6 +175,11 @@ home_hero = f"""<div class="wrap hero hero-home">
   </div>
 </div>"""
 home_body = f"""
+<section class="sec hide" id="mine-sec">
+  <div class="sec-head"><div><h2>Your colleges</h2><p class="meta">Colleges you follow, with their upcoming events</p></div></div>
+  <div class="grid" id="mine"></div>
+</section>
+
 <section class="sec say">
   <div class="sec-head"><div><h2>What students say</h2><p class="meta">Reel reviews and written reviews — only from students verified with their college ID</p></div>
     <a class="btn btn-ghost btn-sm" href="/reviews">All reviews →</a></div>
@@ -191,7 +230,8 @@ home_body = f"""
 </section>
 
 <section class="sec">
-  <div class="sec-head"><div><h2>Browse by district</h2></div></div>
+  <div class="sec-head"><div><h2>Best colleges by district</h2><p class="meta">Ranked by official KTU results, with student ratings</p></div>
+    <a class="btn btn-ghost btn-sm" href="/compare">Compare colleges →</a></div>
   <div class="chips">{dist_chips}</div>
 </section>
 
@@ -255,12 +295,13 @@ for d in ("c", "verify", "admin", "privacy"):
 if os.path.exists(os.path.join(ROOT, ".nojekyll")):
     os.remove(os.path.join(ROOT, ".nojekyll"))
 for c in colleges:
+    keam_html = keam_table(c)
     loc = c["place"] if c["place"] == c["district"] else f'{c["place"]}, {c["district"]}'
     hero = f"""<div class="wrap hero">
   <div class="crumbs"><a href="/">All colleges</a> › <a href="/?d={e(c["district"])}">{e(c["district"])}</a></div>
   <h1>{e(c["name"])}</h1>
   <p>{e(loc)} · {"Government" if is_gov(c) else "Self-financing"} · KTU affiliated</p>
-  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><a class="btn btn-light btn-sm" href="#reviews-sec">🎬 Reel reviews</a><a class="btn btn-light btn-sm" href="#community">Events · Feedback · Q&amp;A</a></div>
+  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><button class="btn btn-light btn-sm follow" id="follow" type="button">＋ Follow</button><a class="btn btn-light btn-sm" href="/compare?c={c["id"]}">⇄ Compare</a>{'<a class="btn btn-light btn-sm" href="#keam">KEAM ranks</a>' if keam_html else ''}<a class="btn btn-light btn-sm" href="#community">Events · Q&amp;A · Photos</a></div>
 </div>"""
     facts = [("College code", c["code"]), ("Location", loc), ("District", c["district"]),
              ("Established", str(c["year"]) if c["year"] else ""), ("Type", c["type"]), ("Managed by", c["management"])]
@@ -296,11 +337,15 @@ for c in colleges:
       <div id="reviews"><p class="meta">Loading reviews…</p></div>
     </section>
     <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2>{res_html}</section>
+    {keam_html}
     <section class="panel" id="community">
       <div class="ctabs" role="tablist">
         <button class="on" data-tab="events">Events <span id="nev"></span></button>
         <button data-tab="feedback">Feedback <span id="nfb"></span></button>
         <button data-tab="qa">Q&amp;A <span id="nqa"></span></button>
+        <button data-tab="photos">Photos <span id="nph"></span></button>
+        <button data-tab="clubs">Clubs <span id="ncl"></span></button>
+        <button data-tab="seniors">Seniors <span id="nsn"></span></button>
       </div>
       <div class="ctab" id="events">
         <div id="evgate"></div>
@@ -340,6 +385,43 @@ for c in colleges:
         </form>
         <div id="qalist"><p class="meta">Loading questions…</p></div>
       </div>
+      <div class="ctab hide" id="photos">
+        <p class="meta" style="margin-top:0">Campus, labs, hostel and fests, shared by verified students.</p>
+        <div id="phgate"></div>
+        <form id="phform" class="form hide" novalidate>
+          <div class="field"><label for="phfile">Photo</label><input id="phfile" type="file" accept="image/*"></div>
+          <div class="field"><label for="phcap">Caption <span class="meta">optional</span></label><input id="phcap" maxlength="120" placeholder="e.g. Main block from the canteen side"></div>
+          <label class="row" style="font-size:14px"><input type="checkbox" id="phok"> I took this photo, and no one's face is shown up close.</label>
+          <p class="note">Photos are checked before they're published.</p>
+          <button class="btn btn-sm" type="submit">Upload photo</button>
+        </form>
+        <div id="phlist"><p class="meta">Loading photos…</p></div>
+      </div>
+      <div class="ctab hide" id="clubs">
+        <p class="meta" style="margin-top:0">Technical clubs, IEEE, IEDC, TinkerHub, NSS, arts and sports clubs at this college.</p>
+        <div id="clgate"></div>
+        <form id="clform" class="form hide" novalidate>
+          <div class="two"><div class="field"><label for="clname">Club name</label><input id="clname" maxlength="80" placeholder="e.g. IEEE Student Branch"></div>
+            <div class="field"><label for="clkind">Type</label><select id="clkind"><option>Technical</option><option>IEEE / professional</option><option>IEDC / startup</option><option>Coding</option><option>Arts &amp; culture</option><option>Sports</option><option>NSS / NCC / social</option><option>Other</option></select></div></div>
+          <div class="field"><label for="cllink">Instagram or website <span class="meta">optional</span></label><input id="cllink" type="url" maxlength="300" placeholder="https://instagram.com/…"></div>
+          <div class="field"><label for="cldesc">What do they do? <span class="meta">optional</span></label><textarea id="cldesc" maxlength="400" style="min-height:70px"></textarea></div>
+          <button class="btn btn-sm" type="submit">Add club</button>
+        </form>
+        <div id="cllist"><p class="meta">Loading clubs…</p></div>
+      </div>
+      <div class="ctab hide" id="seniors">
+        <p class="meta" style="margin-top:0">Verified seniors and alumni of this college who are happy to answer juniors' questions.</p>
+        <div id="sngate"></div>
+        <form id="snform" class="form hide" novalidate>
+          <p class="note" style="margin-top:0">You'll be listed with your Google name (<b id="snname"></b>). Your email is never shown.</p>
+          <div class="two"><div class="field"><label for="snbranch">Branch</label><input id="snbranch" maxlength="60" placeholder="e.g. Computer Science"></div>
+            <div class="field"><label for="snyear">Passing-out year</label><input id="snyear" type="number" min="2000" placeholder="e.g. 2026"></div></div>
+          <div class="field"><label for="sntopics">I can help with</label><input id="sntopics" maxlength="200" placeholder="e.g. Placements, GATE, hostel life, choosing CSE vs ECE"></div>
+          <div class="field"><label for="snlink">LinkedIn or profile link <span class="meta">optional</span></label><input id="snlink" type="url" maxlength="300" placeholder="https://linkedin.com/in/…"></div>
+          <button class="btn btn-sm" type="submit">List me as a senior</button>
+        </form>
+        <div id="snlist"><p class="meta">Loading seniors…</p></div>
+      </div>
     </section>
   </div>
   <aside>
@@ -360,6 +442,8 @@ for c in colleges:
           <input id="fee" type="number" inputmode="numeric" min="1000" max="1000000" placeholder="e.g. 75000"></div>
         <div class="field"><label for="placement">Placements <span class="meta">optional</span></label>
           <input id="placement" maxlength="200" placeholder="e.g. 40 of 60 placed, TCS/Infosys, highest 12 LPA"></div>
+        <div class="field"><label for="pkg">Typical package in your batch <span class="meta">optional · lakh per year</span></label>
+          <input id="pkg" type="number" min="1" max="100" step="0.1" inputmode="decimal" placeholder="e.g. 4.5"></div>
         <fieldset class="ident">
           <legend>Post as</legend>
           <label><input type="radio" name="ident" value="anon" checked> <span><b>Anonymous</b><small>Shown as “Anonymous · ✓ Verified student”</small></span></label>
@@ -383,7 +467,7 @@ for c in colleges:
         (f'{c["name"]}, {loc}: KTU rank #{r["rank"]} with {r["pct"]}% B.Tech pass ({META["batch"]}). ' if r else f'{c["name"]}, {loc}. ')
         + 'Student reviews, events, feedback and Q&A on faculty, placements, labs, hostel and fees.',
         body, f'/{c["id"]}', hero=hero,
-        script=f'<script type="module" src="/assets/college.js?v={V}"></script><script type="module" src="/assets/community.js?v={V}"></script>',
+        script=f'<script type="module" src="/assets/college.js?v={V}"></script><script type="module" src="/assets/community.js?v={V}"></script><script type="module" src="/assets/more.js?v={V}"></script>',
         extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
         body_attr=f' data-college="{c["id"]}"',
     ))
@@ -418,8 +502,13 @@ write("admin.html", page(
   <div id="apanel" class="hide" style="display:grid;gap:18px">
     <section class="panel"><h2>Reviews waiting (<span id="nrev">0</span>)</h2><div id="areviews"></div></section>
     <section class="panel"><h2>ID verifications waiting (<span id="nver">0</span>)</h2><div id="aver"></div></section>
+    <section class="panel"><h2>App: shared notes waiting (<span id="n-contrib">0</span>)</h2><div id="q-contrib"></div></section>
+    <section class="panel"><h2>App: most-wanted note requests (<span id="n-requests">0</span>)</h2><div id="q-requests"></div></section>
     <section class="panel"><h2>Reel reviews waiting (<span id="n-reels">0</span>)</h2><div id="q-reels"></div></section>
     <section class="panel"><h2>Events waiting (<span id="n-events">0</span>)</h2><div id="q-events"></div></section>
+    <section class="panel"><h2>Photos waiting (<span id="n-photos">0</span>)</h2><div id="q-photos"></div></section>
+    <section class="panel"><h2>Clubs waiting (<span id="n-clubs">0</span>)</h2><div id="q-clubs"></div></section>
+    <section class="panel"><h2>Seniors waiting (<span id="n-mentors">0</span>)</h2><div id="q-mentors"></div></section>
     <section class="panel"><h2>Feedback waiting (<span id="n-feedback">0</span>)</h2><div id="q-feedback"></div></section>
     <section class="panel"><h2>Questions waiting (<span id="n-questions">0</span>)</h2><div id="q-questions"></div></section>
     <section class="panel"><h2>Published reviews</h2><select id="pcol" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);font:inherit"></select><div id="apub"></div></section>
@@ -491,12 +580,95 @@ write("reviews.html", page(
     hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Reviews</div><h1>Student reviews</h1><p>Reels and written reviews of KTU colleges — only from verified students, anonymous or named</p><p class="hero-badge">✓ Every review is from a student verified with their college ID</p></div>',
     script=f'<script type="module" src="/assets/reviews.js?v={V}"></script>'))
 
+# ── Compare ──────────────────────────────────────────────────────
+write("compare.html", page(
+    "Compare KTU Engineering Colleges Side by Side | KTU Campus",
+    "Compare up to three KTU engineering colleges: KTU pass %, student ratings, fees, placements and KEAM last ranks, side by side.",
+    """
+<section class="sec">
+  <div class="panel">
+    <div class="cmp-pick" id="cmp-pick"></div>
+    <button class="btn btn-ghost btn-sm hide" id="cmp-share" type="button" style="margin-top:10px">↗ Share this comparison</button>
+  </div>
+  <div id="cmp-table" style="margin-top:18px"><p class="meta">Loading…</p></div>
+</section>""", "/compare",
+    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Compare</div><h1>Compare colleges</h1><p>KTU results, student ratings, fees, placements and KEAM last ranks — side by side</p></div>',
+    script=f'<script type="module" src="/assets/compare.js?v={V}"></script>'))
+
+# ── KEAM rank predictor ──────────────────────────────────────────
+write("keam.html", page(
+    "KEAM Rank Predictor 2027: Which College & Branch Can I Get? | KTU Campus",
+    "Enter your KEAM rank and category to see which Kerala engineering colleges and branches you can get, from CEE Kerala's latest last-rank tables.",
+    """
+<section class="sec">
+  <form class="panel kp-form" id="kp-form" novalidate>
+    <div class="kp-grid">
+      <div class="field"><label for="kp-rank">Your KEAM rank</label><input id="kp-rank" type="number" min="1" inputmode="numeric" placeholder="e.g. 12500"></div>
+      <div class="field"><label for="kp-cat">Category</label><select id="kp-cat"></select></div>
+      <div class="field"><label for="kp-branch">Branch</label><select id="kp-branch"></select></div>
+      <div class="field"><label for="kp-dist">District</label><select id="kp-dist"></select></div>
+      <div class="field"><label for="kp-type">College type</label><select id="kp-type"><option value="">All</option><option value="gov">Government / aided</option><option value="sf">Self-financing</option></select></div>
+      <div class="field"><label for="kp-college">College</label><select id="kp-college"></select></div>
+    </div>
+    <button class="btn" type="submit">Show my options</button>
+    <p class="meta" id="kp-src" style="margin:10px 0 0"></p>
+  </form>
+  <div id="kp-out" style="margin-top:18px"></div>
+  <div class="panel" style="margin-top:18px">
+    <h2>How this works</h2>
+    <p>We compare your rank with the <b>last rank allotted</b> in each college and branch in CEE Kerala's latest allotment. <b>Likely</b>: your rank is well inside last year's cut-off. <b>Possible</b>: just inside. <b>Reach</b>: slightly outside, but these often open up in later rounds. If you're in a reserved category, you're matched on both State merit and your category, whichever is better.</p>
+    <p class="meta">Cut-offs change every year with seats and applicants. Use this to shortlist, then fill your options on cee.kerala.gov.in.</p>
+  </div>
+</section>""", "/keam",
+    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › KEAM</div><h1>KEAM rank predictor</h1><p>Your rank → the colleges and branches you can get, from official CEE Kerala last ranks</p></div>',
+    script=f'<script type="module" src="/assets/keam.js?v={V}"></script>'))
+
+# ── Best-of pages (one per district, government, self-financing) ──
+BEST_PAGES = []
+
+
+def best_page(path, h1, lead, group):
+    withres = [c for c in ranked if c in group]
+    rest = sorted([c for c in group if not c.get("result")], key=lambda c: c["name"])
+    rows = "".join(rank_row(c, i + 1) for i, c in enumerate(withres))
+    top3 = ",".join(c["id"] for c in withres[:3])
+    items = ",".join(json.dumps({"@type": "ListItem", "position": i + 1, "url": f'{SITE}/{c["id"]}', "name": c["name"]}) for i, c in enumerate(withres))
+    first = withres[0] if withres else None
+    intro = (f'{e(first["name"])} has the highest KTU pass rate here, at {first["result"]["pct"]:.1f}% '
+             f'({first["result"]["passed"]} of {first["result"]["registered"]} students passed, B.Tech {e(META["batch"])}). ' if first else "")
+    body = f"""
+<section class="sec">
+  <div class="panel" style="margin-bottom:18px">
+    <p style="margin:0">{intro}This list ranks {len(withres)} college{"s" if len(withres) != 1 else ""} by the official KTU college-wise pass percentage. Student ratings come from verified students on KTU Campus.</p>
+    <div class="row" style="margin-top:12px">{f'<a class="btn btn-sm" href="/compare?c={top3}">Compare the top {min(3, len(withres))}</a>' if len(withres) > 1 else ""}<a class="btn btn-ghost btn-sm" href="/ranking">Full KTU ranking</a><a class="btn btn-ghost btn-sm" href="/keam">KEAM rank predictor</a></div>
+  </div>
+  {f'<div class="panel ranklist">{rows}</div>' if rows else ""}
+  {f'<h2 style="margin-top:22px">Other colleges</h2><p class="meta">No KTU result data for this batch.</p><div class="grid">' + "".join(card_html(c) for c in rest) + "</div>" if rest else ""}
+</section>
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"ItemList","name":{json.dumps(h1)},"itemListElement":[{items}]}}</script>"""
+    write(path + ".html", page(
+        f"{h1} ({META['batch'].replace('–', '-')} KTU results) | KTU Campus", lead, body, "/" + path,
+        hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Best colleges</div><h1>{e(h1)}</h1><p>{e(lead)}</p></div>',
+        script=f'<script type="module" src="/assets/best.js?v={V}"></script>'))
+    BEST_PAGES.append(path)
+
+
+for d in DISTRICTS:
+    grp = [c for c in colleges if c["district"] == d]
+    if grp:
+        best_page(best_path(d), f"Best Engineering Colleges in {d}",
+                  f"All {len(grp)} KTU engineering colleges in {d}, ranked by official KTU pass results, with student reviews and ratings.", grp)
+best_page("best-government-engineering-colleges-in-kerala", "Best Government Engineering Colleges in Kerala",
+          "Government and aided KTU engineering colleges ranked by official KTU pass results, with student reviews.", [c for c in colleges if is_gov(c)])
+best_page("best-self-financing-engineering-colleges-in-kerala", "Best Self-financing Engineering Colleges in Kerala",
+          "Self-financing KTU engineering colleges ranked by official KTU pass results, with student reviews.", [c for c in colleges if not is_gov(c)])
+
 # ── 404, sitemap, robots ─────────────────────────────────────────
 write("404.html", page("Page not found | KTU Campus", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/events", SITE + "/qa"] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/compare", SITE + "/keam", SITE + "/events", SITE + "/qa"] + [f"{SITE}/{p}" for p in BEST_PAGES] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
