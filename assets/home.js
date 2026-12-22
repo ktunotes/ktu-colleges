@@ -103,3 +103,24 @@ onUser(async (u) => {
   const href = m.verified && m.college ? `/${m.college}#rate` : "/verify";
   document.querySelectorAll("[data-mycollege]").forEach((a) => (a.href = href));
 });
+
+/* ── Colleges this student follows ────────────────────────────── */
+import { doc as _d, getDoc as _g } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+onUser(async (u) => {
+  const sec = document.getElementById("mine-sec");
+  if (!u || !sec) { sec && sec.classList.add("hide"); return; }
+  try {
+    const f = await _g(_d(db, "follows", u.uid));
+    const ids = f.exists() ? (f.data().colleges || []).filter((id) => byId[id]) : [];
+    if (!ids.length) { sec.classList.add("hide"); return; }
+    const t = todayISO();
+    const ev = await getDocs(query(collection(db, "events"), where("status", "==", "approved"))).then((s) => s.docs.map((d) => d.data())).catch(() => []);
+    document.getElementById("mine").innerHTML = ids.map((id) => {
+      const c = byId[id];
+      const up = ev.filter((e) => e.college === id && (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
+      return `<a class="card" href="/${id}#events"><h3>${esc(c.name)}</h3>
+        <div class="meta">${up.length ? `📅 ${up.length} upcoming event${up.length > 1 ? "s" : ""} · next: ${esc(up[0].title)} (${esc(up[0].start)})` : "No upcoming events"}</div></a>`;
+    }).join("");
+    sec.classList.remove("hide");
+  } catch (e) { sec.classList.add("hide"); }
+});

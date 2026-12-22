@@ -28,7 +28,10 @@ async function loadSummary() {
   box.innerHTML = `
     <div class="big"><span class="num">${st.avg.toFixed(1)}</span><div>${stars(st.avg, "lg")}<div class="meta">${st.n} student review${st.n > 1 ? "s" : ""}</div></div></div>
     <div class="bars">${rows}</div>
-    ${st.fee ? `<p class="meta" style="margin:12px 0 0">Fee reported by students: about <b>${fmtINR(st.fee.median)}</b> a year (${st.fee.n} report${st.fee.n > 1 ? "s" : ""})</p>` : ""}`;
+    ${st.fee || st.pkg ? `<div class="money">
+      ${st.fee ? `<div><span class="meta">Fee (students report)</span><b>${fmtINR(st.fee.median)}<small>/year</small></b><span class="meta">${st.fee.n} report${st.fee.n > 1 ? "s" : ""}</span></div>` : ""}
+      ${st.pkg ? `<div><span class="meta">Typical package</span><b>${st.pkg.median} LPA</b><span class="meta">${st.pkg.n} report${st.pkg.n > 1 ? "s" : ""}</span></div>` : ""}
+    </div>` : ""}`;
 }
 
 function reviewHtml(r, mine = false) {
@@ -36,14 +39,73 @@ function reviewHtml(r, mine = false) {
   const who = [named ? `<b class="who-name">${esc(r.name)}</b>` : `<span class="who-anon">Anonymous</span>`,
     `<span class="badge">✓ Verified student</span>`,
     r.course ? esc(r.course) : "", r.batch ? `${esc(r.batch)} batch` : ""].filter(Boolean).join(" · ");
-  const extra = [r.fee ? `Fee: ${fmtINR(r.fee)}/year` : "", r.placement ? `Placements: ${esc(r.placement)}` : ""].filter(Boolean);
+  const extra = [r.fee ? `Fee: ${fmtINR(r.fee)}/year` : "", r.pkg ? `Typical package: ${esc(r.pkg)} LPA` : "", r.placement ? `Placements: ${esc(r.placement)}` : ""].filter(Boolean);
   return `<div class="review">
     <div class="who">${stars(r.overall)} ${who} ${mine && r.status !== "approved" ? `<span class="badge pend">${r.status === "rejected" ? "Not published" : "Waiting for approval"}</span>` : ""}</div>
     <div class="minis">${CATS.filter(([k]) => r.ratings && r.ratings[k]).map(([k, l]) => `<span>${l} <b>${r.ratings[k]}</b></span>`).join("")}</div>
     ${r.text ? `<p>${esc(r.text)}</p>` : ""}
     ${extra.length ? `<div class="minis" style="margin-top:6px">${extra.map((e) => `<span>${e}</span>`).join("")}</div>` : ""}
+    ${r.status === "approved" && r.text ? `<button class="linkbtn share-rv" type="button" data-i="${SHARE.push(r) - 1}">↗ Share as image</button>` : ""}
   </div>`;
 }
+
+/* ── Share a review as an Instagram/WhatsApp image ─────────────── */
+const SHARE = [];
+const COLLEGE_NAME = document.querySelector("h1")?.textContent.trim() || "";
+function wrap(ctx, text, maxW) {
+  const words = text.split(/\s+/), lines = [];
+  let line = "";
+  for (const w of words) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+async function shareReview(r) {
+  const S = 1080, c = document.createElement("canvas");
+  c.width = S; c.height = S;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, "#0b1b3f"); g.addColorStop(1, "#1a56db");
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  try { await document.fonts.load('800 40px "Plus Jakarta Sans"'); } catch (e) {}
+  const F = (w, px) => `${w} ${px}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  x.fillStyle = "#f59e0b"; x.beginPath(); x.roundRect(70, 70, 84, 84, 20); x.fill();
+  x.fillStyle = "#0b1b3f"; x.font = F(800, 52); x.textAlign = "center"; x.fillText("K", 112, 131);
+  x.textAlign = "left"; x.fillStyle = "#fff"; x.font = F(800, 40); x.fillText("KTU Campus", 176, 108);
+  x.fillStyle = "#cfdcff"; x.font = F(500, 26); x.fillText("Student review", 178, 146);
+  x.fillStyle = "#f59e0b"; x.font = F(800, 64);
+  const full = Math.round(r.overall || 0);
+  x.fillText("★".repeat(full) + "☆".repeat(5 - full), 70, 270);
+  x.fillStyle = "#fff"; x.font = F(800, 64); x.fillText((r.overall || 0).toFixed(1), 470, 268);
+  x.font = F(800, 44); x.fillStyle = "#fff";
+  const nameLines = wrap(x, COLLEGE_NAME, S - 140).slice(0, 2);
+  nameLines.forEach((l, i) => x.fillText(l, 70, 360 + i * 54));
+  let y = 360 + nameLines.length * 54 + 40;
+  x.font = F(500, 36); x.fillStyle = "#e6edff";
+  const q = (r.text || "").replace(/\s+/g, " ").trim();
+  let lines = wrap(x, "“" + q + "”", S - 140);
+  const maxLines = Math.floor((S - 220 - y) / 50);
+  if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "") + " …”"; }
+  lines.forEach((l, i) => x.fillText(l, 70, y + i * 50));
+  x.fillStyle = "rgba(34,197,94,.25)"; x.beginPath(); x.roundRect(70, S - 170, 520, 60, 30); x.fill();
+  x.fillStyle = "#dcfce7"; x.font = F(700, 28);
+  x.fillText("✓ " + (r.anon === false && r.name ? r.name + " · " : "") + "Verified student", 96, S - 130);
+  x.fillStyle = "#f59e0b"; x.font = F(800, 30); x.textAlign = "right"; x.fillText("campus.ktunotes.in", S - 70, S - 130);
+  const blob = await new Promise((res) => c.toBlob(res, "image/png"));
+  const file = new File([blob], "ktu-campus-review.png", { type: "image/png" });
+  const url = location.origin + location.pathname;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: `${COLLEGE_NAME} — student reviews on KTU Campus ${url}` }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Image saved. Share it on Instagram or WhatsApp with the link " + url);
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".share-rv");
+  if (b) shareReview(SHARE[Number(b.dataset.i)]);
+});
 
 async function loadReviews() {
   const box = $("reviews");
@@ -142,6 +204,7 @@ function fill(r) {
   $("batch").value = r.batch || "";
   $("fee").value = r.fee || "";
   $("placement").value = r.placement || "";
+  $("pkg").value = r.pkg || "";
   const anonBox = form.querySelector(`input[name=ident][value=${r.anon === false ? "name" : "anon"}]`);
   if (anonBox) anonBox.checked = true;
 }
@@ -156,6 +219,8 @@ form.addEventListener("submit", async (e) => {
   if (text.length < 30) { toast("Please write at least a couple of sentences (30+ characters)."); return; }
   const fee = Number($("fee").value || 0);
   if (fee && (fee < 1000 || fee > 1000000)) { toast("Fee per year should be between ₹1,000 and ₹10,00,000."); return; }
+  const pkg = Math.round(Number($("pkg").value || 0) * 10) / 10;
+  if (pkg && (pkg < 1 || pkg > 100)) { toast("Package should be between 1 and 100 lakh per year."); return; }
   const r = {};
   CATS.forEach(([k]) => (r[k] = Number(ratings[k] || 0)));
   const rated = Object.values(r).filter(Boolean);
@@ -165,7 +230,7 @@ form.addEventListener("submit", async (e) => {
     anon, name: anon ? "" : (u.displayName || "").slice(0, 80),
     ratings: r, overall: Math.round((rated.reduce((a, b) => a + b, 0) / rated.length) * 10) / 10,
     text: text.slice(0, 2000), course: $("course").value, batch: $("batch").value,
-    fee: fee || 0, placement: $("placement").value.trim().slice(0, 200),
+    fee: fee || 0, pkg: pkg || 0, placement: $("placement").value.trim().slice(0, 200),
     created: existing?.created || serverTimestamp(), updated: serverTimestamp(),
   };
   const btn = form.querySelector("button[type=submit]");

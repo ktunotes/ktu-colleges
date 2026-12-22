@@ -23,6 +23,8 @@ async function recompute(collegeId) {
     const fees = rows.map((r) => r.fee).filter((x) => x > 0).sort((a, b) => a - b);
     entry = { n: rows.length, avg, cat };
     if (fees.length) entry.fee = { n: fees.length, median: fees[Math.floor(fees.length / 2)] };
+    const pk = rows.map((r) => r.pkg).filter((x) => x > 0).sort((a, b) => a - b);
+    if (pk.length) entry.pkg = { n: pk.length, median: pk[Math.floor(pk.length / 2)] };
   }
   const ref = doc(db, "meta", "stats");
   const cur = await getDoc(ref);
@@ -136,6 +138,12 @@ const QUEUES = {
   reels: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.platform === "youtube" ? "YouTube" : "Instagram"} reel · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
     ${r.caption ? `<div>${esc(r.caption)}</div>` : ""}
     <div><a class="btn btn-sm btn-ghost" target="_blank" rel="noopener" href="${r.platform === "youtube" ? "https://www.youtube.com/shorts/" + esc(r.vid) : "https://www.instagram.com/reel/" + esc(r.vid) + "/"}">▶ Watch before approving</a></div>`,
+  photos: (r) => `<div><b>${esc(nameOf(r.college))}</b>${r.caption ? " · " + esc(r.caption) : ""}</div>
+    <img src="${esc(r.thumb)}" alt="" style="max-width:240px;border-radius:10px;display:block">`,
+  clubs: (r) => `<div><b>${esc(r.name)}</b> · ${esc(r.kind)} · ${esc(nameOf(r.college))}</div>
+    ${r.desc ? `<p style="margin:0">${esc(r.desc)}</p>` : ""}${r.link ? `<div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
+  mentors: (r) => `<div><b>${esc(r.name)}</b> · ${esc(r.branch)} · ${r.year || ""} · ${esc(nameOf(r.college))}</div>
+    <p style="margin:0">Can help with: ${esc(r.topics)}</p>${r.link ? `<div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
   questions: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.anon === false ? "Asked by <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
     <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
 };
