@@ -27,7 +27,16 @@ function card(c) {
   </a>`;
 }
 
-function render() {
+const STEP = 12;
+let shown = STEP;
+const moreBtn = document.createElement("button");
+moreBtn.type = "button";
+moreBtn.className = "more-btn";
+grid.after(moreBtn);
+moreBtn.onclick = () => { shown += STEP * 2; render(true); };
+
+function render(keep) {
+  if (keep !== true) shown = STEP;
   const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const rows = list.filter((c) => {
     if (dist.value && c.district !== dist.value) return false;
@@ -45,7 +54,10 @@ function render() {
   else if (sort.value === "oldest") rows.sort((a, b) => (a.year || 9999) - (b.year || 9999));
   else rows.sort((a, b) => a.name.localeCompare(b.name));
   count.textContent = `${rows.length} college${rows.length === 1 ? "" : "s"}`;
-  grid.innerHTML = rows.length ? rows.map(card).join("") : `<p class="empty">No colleges match. Try a different name or district.</p>`;
+  grid.innerHTML = rows.length ? rows.slice(0, shown).map(card).join("") : `<p class="empty">No colleges match. Try a different name or district.</p>`;
+  const left = rows.length - shown;
+  moreBtn.hidden = left <= 0;
+  moreBtn.textContent = `Show ${Math.min(left, STEP * 2)} more (${left} left)`;
 }
 
 function renderTopRated() {

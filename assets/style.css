@@ -381,3 +381,6 @@ dialog.ph-view img{max-width:100%;max-height:88vh;border-radius:12px;display:blo
 #phgate,#clgate,#sngate{margin-bottom:12px}#phgate:empty,#clgate:empty,#sngate:empty{margin:0}
 .ctab > form#phform,.ctab > form#clform,.ctab > form#snform{margin-bottom:16px;padding:14px;border:1px solid var(--line);border-radius:12px}
 .ranklist{padding:6px 14px}
+.more-btn{display:block;margin:18px auto 0;min-width:240px;padding:11px 18px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--blue-d);font:inherit;font-weight:700;cursor:pointer}
+.more-btn:hover{background:#eef2ff}
+.more-btn[hidden]{display:none}
