@@ -142,6 +142,8 @@ const QUEUES = {
     <img src="${esc(r.thumb)}" alt="" style="max-width:240px;border-radius:10px;display:block">`,
   clubs: (r) => `<div><b>${esc(r.name)}</b> · ${esc(r.kind)} · ${esc(nameOf(r.college))}</div>
     ${r.desc ? `<p style="margin:0">${esc(r.desc)}</p>` : ""}${r.link ? `<div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
+  placements: (r) => `<div><b>${esc(r.company)}</b> · ${r.year} · ${esc(nameOf(r.college))}</div>
+    <div class="meta">${r.role ? esc(r.role) : "Role not given"}${r.ctc ? " · ₹" + r.ctc + " LPA" : ""}${r.offers ? " · " + r.offers + " hired" : ""}</div>`,
   mentors: (r) => `<div><b>${esc(r.name)}</b> · ${esc(r.branch)} · ${r.year || ""} · ${esc(nameOf(r.college))}</div>
     <p style="margin:0">Can help with: ${esc(r.topics)}</p>${r.link ? `<div><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
   questions: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.anon === false ? "Asked by <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>

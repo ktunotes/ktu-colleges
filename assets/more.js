@@ -1,4 +1,4 @@
-// College page: campus photos, clubs, seniors you can ask, and "Follow this college".
+// College page: campus photos, placements, clubs, seniors you can ask, and "Follow this college".
 import { db, onUser, signIn, isAdmin, esc, toast, myMember, ago } from "./app.js";
 import {
   doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, arrayUnion, arrayRemove,
@@ -124,6 +124,53 @@ function buildClubForm() {
   });
 }
 
+/* ── Placements ───────────────────────────────────────────────── */
+async function loadPlacements() {
+  const box = $("pllist");
+  try {
+    const s = await getDocs(query(collection(db, "placements"), where("college", "==", ID), where("status", "==", "approved")));
+    const rows = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+    $("npl").textContent = rows.length || "";
+    if (!rows.length) { $("plsum").innerHTML = ""; box.innerHTML = `<p class="empty">No placements reported yet.</p>`; return; }
+    const companies = new Set(rows.map((r) => r.company.toLowerCase())).size;
+    const ctcs = rows.map((r) => r.ctc).filter((x) => x > 0).sort((a, b) => a - b);
+    const hired = rows.reduce((t, r) => t + (r.offers || 0), 0);
+    $("plsum").innerHTML = `<div class="money">
+      <div><b>${companies}</b><small>companies</small></div>
+      ${ctcs.length ? `<div><b>₹${ctcs[ctcs.length - 1]} L</b><small>highest reported</small></div><div><b>₹${ctcs[Math.floor(ctcs.length / 2)]} L</b><small>median package</small></div>` : ""}
+      ${hired ? `<div><b>${hired}</b><small>offers reported</small></div>` : ""}</div>`;
+    const years = [...new Set(rows.map((r) => r.year))].sort((a, b) => b - a);
+    box.innerHTML = years.map((y) => `<h3 class="pl-year">${y}</h3><div class="pl-list">${rows.filter((r) => r.year === y)
+      .sort((a, b) => (b.ctc || 0) - (a.ctc || 0) || a.company.localeCompare(b.company))
+      .map((r) => `<div class="pl"><b>${esc(r.company)}</b>${r.role ? `<span>${esc(r.role)}</span>` : ""}
+        <small>${r.ctc ? "₹" + r.ctc + " LPA" : ""}${r.ctc && r.offers ? " · " : ""}${r.offers ? r.offers + " hired" : ""}</small>${hide("placements", r.id)}</div>`).join("")}</div>`).join("");
+    wireHide(box);
+  } catch (e) { box.innerHTML = `<p class="empty">Couldn't load placements.</p>`; }
+}
+function placementGate() { gate($("plgate"), "add a placement", () => $("plform").classList.remove("hide")); }
+function buildPlacementForm() {
+  $("plform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const company = $("plcompany").value.trim(), year = Number($("plyear").value);
+    const ctc = $("plctc").value ? Math.round(Number($("plctc").value) * 10) / 10 : 0;
+    const offers = $("ploffers").value ? Math.round(Number($("ploffers").value)) : 0;
+    if (company.length < 2) return toast("Enter the company name.");
+    if (!(year >= 2015 && year <= 2035)) return toast("Enter the placement year, e.g. 2026.");
+    if (ctc && !(ctc >= 1 && ctc <= 100)) return toast("Package should be in lakh per year, between 1 and 100.");
+    if (offers && !(offers >= 1 && offers <= 500)) return toast("Students hired should be between 1 and 500.");
+    const btn = $("plform").querySelector("button[type=submit]"); btn.disabled = true;
+    const d = { uid: user.uid, college: ID, company: company.slice(0, 80), year, role: $("plrole").value.trim().slice(0, 80), status: "pending", created: serverTimestamp() };
+    if (ctc) d.ctc = ctc;
+    if (offers) d.offers = offers;
+    try {
+      await addDoc(collection(db, "placements"), d);
+      $("plform").reset(); $("plform").classList.add("hide");
+      $("plgate").innerHTML = `<p class="note">Thanks! It will appear once it's checked.</p>`;
+    } catch (err) { toast(err.code === "permission-denied" ? "Only verified students of this college can add placements." : "Couldn't save. Try again."); }
+    finally { btn.disabled = false; }
+  });
+}
+
 /* ── Seniors you can ask ──────────────────────────────────────── */
 async function loadSeniors() {
   const box = $("snlist");
@@ -199,13 +246,13 @@ async function followButton() {
 function wireHide(root) {
   root.querySelectorAll("[data-mhide]").forEach((b) => (b.onclick = async () => {
     await updateDoc(doc(db, b.dataset.mhide, b.dataset.id), { status: "rejected" });
-    toast("Hidden."); loadPhotos(); loadClubs(); loadSeniors();
+    toast("Hidden."); loadPhotos(); loadClubs(); loadSeniors(); loadPlacements();
   }));
 }
 
-buildPhotoForm(); buildClubForm(); buildSeniorForm();
+buildPhotoForm(); buildClubForm(); buildSeniorForm(); buildPlacementForm();
 onUser(async (u) => {
   user = u; admin = isAdmin(u); member = await myMember(u);
-  photoGate(); clubGate(); seniorGate(); followButton();
-  loadPhotos(); loadClubs(); loadSeniors();
+  photoGate(); clubGate(); seniorGate(); placementGate(); followButton();
+  loadPhotos(); loadClubs(); loadSeniors(); loadPlacements();
 });

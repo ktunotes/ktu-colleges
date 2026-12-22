@@ -5,6 +5,13 @@ const $ = (id) => document.getElementById(id);
 const colleges = await fetch("/data/colleges.json").then((r) => r.json());
 const byId = Object.fromEntries(colleges.map((c) => [c.id, c]));
 const keam = await fetch("/data/keam.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const seats = await fetch("/data/seats.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const feeOf = (r) => {
+  const c = seats && seats.colleges[r.cid];
+  const b = c && c.branches.find((x) => x.name === r.course);
+  return b && b.fee ? b : null;
+};
+const inr = (n) => "₹" + n.toLocaleString("en-IN");
 
 const CATS = [["sm", "General (State merit)"], ["ez", "Ezhava (EZ)"], ["mu", "Muslim (MU)"], ["bh", "OBC Hindu (BH)"], ["la", "Latin Catholic (LA)"],
   ["dv", "Dheevara (DV)"], ["vk", "Viswakarma (VK)"], ["bx", "OBC Christian (BX)"], ["kn", "Kusavan (KN)"], ["ku", "Kudumbi (KU)"],
@@ -59,11 +66,13 @@ function run() {
   $("kp-out").innerHTML = out.length ? `
     <p class="kp-sum"><b>${out.length}</b> options for rank <b>${rank.toLocaleString("en-IN")}</b> — <span class="kp-ok">${counts[0]} likely</span>, <span class="kp-mid">${counts[1]} possible</span>, <span class="kp-low">${counts[2]} reach</span></p>
     <div class="tablewrap"><table class="kp">
-      <thead><tr><th>College</th><th>Branch</th><th>Last rank</th><th>Chance</th></tr></thead>
+      <thead><tr><th>College</th><th>Branch</th><th>Last rank</th><th>Fee / year</th><th>Chance</th></tr></thead>
       <tbody>${out.slice(0, 400).map((o) => `<tr>
-        <td>${o.c ? `<a href="/${o.c.id}">${esc(o.c.name)}</a><small>${esc(o.c.district)} · ${o.r.type === "G" ? "Government" : "Self-financing"}</small>` : esc(o.r.college)}</td>
-        <td>${esc(o.r.course)}</td><td>${o.last.toLocaleString("en-IN")}</td>
+        <td>${o.c ? `<a href="/${o.c.id}">${esc(o.c.name)}</a><small>${esc(o.c.district)} · ${o.r.type === "G" ? "Government" : o.r.type === "N" ? "Govt-controlled" : "Self-financing"}</small>` : esc(o.r.college)}</td>
+        <td>${esc(o.r.course)}${feeOf(o.r) ? `<small>${feeOf(o.r).seats} seats</small>` : ""}</td><td>${o.last.toLocaleString("en-IN")}</td>
+        <td>${feeOf(o.r) ? inr(feeOf(o.r).fee) + (feeOf(o.r).fee2 ? `<small>to ${inr(feeOf(o.r).fee2)}</small>` : "") : "—"}</td>
         <td><span class="kp-tag kp-${label[o.chance][1]}">${label[o.chance][0]}</span></td></tr>`).join("")}</tbody></table></div>
-    ${out.length > 400 ? `<p class="meta">Showing the first 400. Narrow it down by branch or district.</p>` : ""}`
+    ${out.length > 400 ? `<p class="meta">Showing the first 400. Narrow it down by branch or district.</p>` : ""}
+    <p class="meta">Fee = yearly fee for seats CEE allots (2026-27). Where two fees are shown, the lower is for merit lower-fee / lower-income seats.</p>`
     : `<p class="empty">No colleges in the ${esc(keam.round)} last ranks reach rank ${rank.toLocaleString("en-IN")} with these filters. Seats often open up in later rounds and spot admissions — try "All branches" or check self-financing colleges.</p>`;
 }

@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const colleges = await fetch("/data/colleges.json").then((r) => r.json());
 const byId = Object.fromEntries(colleges.map((c) => [c.id, c]));
 const keam = await fetch("/data/keam.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const seats = await fetch("/data/seats.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
 let stats = {};
 try { const s = await getDoc(doc(db, "meta", "stats")); if (s.exists()) stats = s.data().colleges || {}; } catch (e) {}
 
@@ -61,6 +62,13 @@ function render() {
     const v = st.map((s) => (s.cat && s.cat[k]) || null), b = best(v);
     if (v.some((x) => x !== null)) row(`&nbsp;&nbsp;${label}`, v.map((x) => (x === null ? "—" : mark(x, b, x.toFixed(1)))));
   });
+  if (seats) {
+    const sc = cs.map((c) => seats.colleges[c.id] || null);
+    const tot = sc.map((x) => (x ? x.total : null)), bt = best(tot);
+    row("Seats (B.Tech intake)", tot.map((t, i) => (t === null ? "—" : mark(t, bt, String(t)) + `<small>${sc[i].branches.length} branches</small>`)), "KEAM 2026 prospectus");
+    const cseFee = sc.map((x) => { const b = x && x.branches.find((y) => y.b === "CS"); return b && b.fee ? b.fee : null; }), bc = best(cseFee, false);
+    row("Govt-seat fee: CSE", cseFee.map((f) => (f === null ? "—" : mark(f, bc, fmtINR(f)))), "per year, CEE 2026-27 (lowest seat type)");
+  }
   const fee = st.map((s) => (s.fee ? s.fee.median : null)), bf = best(fee, false);
   row("Fee per year", fee.map((f) => (f === null ? "—" : mark(f, bf, fmtINR(f)))), "median, as students report");
   const pk = st.map((s) => (s.pkg ? s.pkg.median : null)), bk = best(pk);
@@ -76,7 +84,7 @@ function render() {
   $("cmp-table").innerHTML = `<div class="tablewrap"><table class="cmp">
     <thead><tr><th></th>${cs.map((c) => `<th><a href="/${c.id}">${esc(c.name)}</a></th>`).join("")}</tr></thead>
     <tbody>${rows.join("")}</tbody></table></div>
-    <p class="meta">✓ marks the better value in each row. Ratings, fees and packages come from verified students' reviews; KTU pass % from KTU's official report${keam ? "; KEAM last ranks from CEE Kerala" : ""}.</p>`;
+    <p class="meta">✓ marks the better value in each row. Ratings, fees and packages come from verified students' reviews; KTU pass % from KTU's official report${keam ? "; KEAM last ranks, seats and fees from CEE Kerala" : ""}.</p>`;
   $("cmp-share").classList.remove("hide");
   $("cmp-share").onclick = async () => {
     const url = location.href;
