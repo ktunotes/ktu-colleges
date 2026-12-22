@@ -66,7 +66,7 @@ function render() {
   const pk = st.map((s) => (s.pkg ? s.pkg.median : null)), bk = best(pk);
   row("Typical package", pk.map((p) => (p === null ? "—" : mark(p, bk, `${p} LPA`))), "median, as students report");
   if (keam) {
-    [["CSE", /^computer science/i], ["ECE", /^electronics (and|&) communication/i], ["Mechanical", /^mechanical engineering$/i], ["Civil", /^civil engineering$/i]].forEach(([lbl, re]) => {
+    [["CSE", /^computer science (and|&) engineering$/i], ["ECE", /^electronics (and|&) communication engineering$/i], ["Mechanical", /^mechanical engineering$/i], ["Civil", /^civil engineering$/i]].forEach(([lbl, re]) => {
       const v = cs.map((c) => keamRank(c.id, re)), b = best(v, false);
       if (v.some((x) => x !== null)) row(`KEAM last rank: ${lbl}`, v.map((x) => (x === null ? "—" : mark(x, b, x.toLocaleString("en-IN")))), `State merit, ${keam.round}`);
     });
