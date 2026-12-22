@@ -14,40 +14,7 @@ TIDY = {
 }
 
 # CEE code -> college id, where the CEE code differs from the code in colleges.json
-CEE_TO_ID = {
-    "PRP": "college-of-engineering-management-punnapra",
-    "CHN": "college-of-engineering-chengannur",
-    "CEC": "college-of-engineering-cherthala",
-    "MDL": "government-model-engineering-college-cochin",
-    "MGE": "mgm-college-of-engineering-technology-holy-kings-college-of-engineering-and-technology",
-    "MAC": "mar-athanasius-college-of-engineering-kothamangalam",
-    "MNR": "college-of-engineering-munnar",
-    "IDK": "government-engineering-college-idukki",
-    "KNR": "government-college-of-engineering-kannur",
-    "KSD": "l-b-s-college-of-engineering",
-    "KNP": "college-of-engineering-karunagappally",
-    "CEK": "college-of-engineering-kottarakkara",
-    "TKM": "thangal-kunju-musaliar-college-of-engineering-kollam",
-    "YCE": "younus-college-of-engineering",
-    "KGR": "college-of-engineering-kidangoor",
-    "PJR": "college-of-engineering-poonjar",
-    "KTE": "rajiv-gandhi-institute-of-technology-kottayam",
-    "VDA": "college-of-engineering-vatakara-kozhikode",
-    "KKE": "government-engineering-college-kozhikode",
-    "PKD": "government-engineering-college-sreekrishnapuram",
-    "NSS": "nss-college-of-engineering-palakkad",
-    "ADR": "college-of-engineering-adoor",
-    "CEA": "college-of-engineering-attingal",
-    "PTA": "college-of-engineering-kallooppara",
-    "CEM": "college-of-engineering-muttathara",
-    "TVE": "college-of-engineering-trivandrum",
-    "TRV": "government-engineering-college-trivandrum",
-    "LBT": "l-b-s-institute-of-technology-for-women-poojappura-trivandrum",
-    "MCE": "marian-engineering-college",
-    "SCT": "sree-chitra-thirunal-college-of-engineering",
-    "TCR": "government-engineering-college-thrissur",
-    "WYD": "government-engineering-college-wayanad",
-}
+CEE_TO_ID = json.load(open("data/cee-codes.json", encoding="utf-8"))
 
 
 def read_dump(path):

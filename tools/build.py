@@ -11,10 +11,11 @@ import re
 import os
 import shutil
 from datetime import date
+from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "13"  # bump to refresh cached CSS/JS
+V = "14"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -62,7 +63,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <footer>
   <div class="wrap">
     <span>© {date.today().year} KTUNotes · Ratings are students' own opinions. Not affiliated with KTU or any college.</span>
-    <span><a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
+    <span><a href="/keam-cutoff">KEAM cut-offs</a> · <a href="/best-government-engineering-colleges-in-kerala">Best govt colleges</a> · <a href="/best-self-financing-engineering-colleges-in-kerala">Best self-financing</a> · <a href="/ranking">KTU ranking</a> · <a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
   </div>
 </footer>
 <script type="module" src="/assets/app.js?v={V}"></script>
@@ -87,6 +88,45 @@ def is_gov(c):
 META = json.load(open(os.path.join(ROOT, "data", "results-meta.json"), encoding="utf-8"))
 _kp = os.path.join(ROOT, "data", "keam.json")
 KEAM = json.load(open(_kp, encoding="utf-8")) if os.path.exists(_kp) else None
+_sp = os.path.join(ROOT, "data", "seats.json")
+SEATS = json.load(open(_sp, encoding="utf-8")) if os.path.exists(_sp) else {"colleges": {}, "labels": {}}
+
+
+def inr(n):
+    s = str(int(n))
+    if len(s) <= 3:
+        return "₹" + s
+    head, tail = s[:-3], s[-3:]
+    parts = []
+    while len(head) > 2:
+        parts.insert(0, head[-2:]); head = head[:-2]
+    if head:
+        parts.insert(0, head)
+    return "₹" + ",".join(parts + [tail])
+
+
+def seats_table(c):
+    sc = SEATS["colleges"].get(c["id"])
+    if not sc:
+        return ""
+    lab = SEATS["labels"].get(sc["group"] or "", (None, None))
+    two = any(b.get("fee2") for b in sc["branches"])
+    last = {r["course"]: r.get("sm") for r in keam_rows(c)}
+    head = "<th>Branch</th><th>Seats</th>" + (f"<th>{e(lab[0] or 'Fee / year')}</th>" if any(b.get("fee") for b in sc["branches"]) else "") + (f"<th>{e(lab[1])}</th>" if two and lab[1] else "") + "<th>KEAM last rank (SM)</th>"
+    rows = ""
+    for b in sorted(sc["branches"], key=lambda x: (-x["seats"], x["name"])):
+        rows += (f'<tr><th scope="row">{e(b["name"])}</th><td>{b["seats"]}</td>'
+                 + (f'<td>{inr(b["fee"]) if b.get("fee") else "–"}</td>' if any(x.get("fee") for x in sc["branches"]) else "")
+                 + (f'<td>{inr(b["fee2"]) if b.get("fee2") else "–"}</td>' if two and lab[1] else "")
+                 + f'<td>{format(last[b["name"]], ",") if last.get(b["name"]) else "–"}</td></tr>')
+    note = {"govt": "Government and aided colleges charge the same low fee for every CEE seat.",
+            "cost": "Government cost-sharing college: CEE allots merit lower-fee and merit full-fee seats.",
+            "kcec": "CEE allots 50% of seats at this fee; the rest are management / NRI seats at the college's own fee.",
+            "ksf": "Self-financing college: of the 50% seats CEE allots, half are for lower-income families (tuition only) and half pay tuition plus a ₹35,176 special fee. Management and NRI seats cost more."}.get(sc["group"], "")
+    return (f'<section class="panel" id="seats" style="margin-bottom:18px"><h2>Branches, seats &amp; fees</h2>'
+            f'<p class="meta" style="margin-top:0">{sc["total"]} B.Tech seats in {len(sc["branches"])} branches. Fees are per year for seats allotted by CEE in 2026-27. {e(note)}</p>'
+            f'<div class="tablewrap"><table class="keam seats"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="meta" style="margin-bottom:0">Sources: KEAM 2026 prospectus (seats) and CEE Kerala fee notification dated 02-07-2026. Fees can change by Government order.</p></section>')
 KEAM_CATS = [("sm", "State merit"), ("ez", "Ezhava"), ("mu", "Muslim"), ("bh", "OBH"), ("la", "Latin Catholic"), ("dv", "Dheevara"),
              ("vk", "Viswakarma"), ("bx", "OBX"), ("kn", "Kusavan"), ("ku", "Kudumbi"), ("sc", "SC"), ("st", "ST"), ("ew", "EWS")]
 
@@ -294,6 +334,44 @@ for d in ("c", "verify", "admin", "privacy"):
     shutil.rmtree(os.path.join(ROOT, d), ignore_errors=True)
 if os.path.exists(os.path.join(ROOT, ".nojekyll")):
     os.remove(os.path.join(ROOT, ".nojekyll"))
+SHORT = {
+    "Computer Science and Engineering": ("cse", "Computer Science (CSE)"),
+    "Electronics and Communication Engineering": ("ece", "Electronics & Communication (ECE)"),
+    "Electrical and Electronics Engineering": ("eee", "Electrical & Electronics (EEE)"),
+    "Mechanical Engineering": ("mechanical", "Mechanical Engineering"),
+    "Civil Engineering": ("civil", "Civil Engineering"),
+    "Information Technology": ("it", "Information Technology (IT)"),
+    "Artificial Intelligence and Data Science": ("ai-data-science", "AI & Data Science"),
+    "Artificial Intelligence and Machine Learning": ("ai-ml", "AI & Machine Learning"),
+    "Computer Science and Engineering (Artificial Intelligence and Machine Learning)": ("cse-ai-ml", "CSE (AI & ML)"),
+    "Computer Science and Engineering (Artificial Intelligence)": ("cse-ai", "CSE (Artificial Intelligence)"),
+    "Computer Science & Engineering (Data Science)": ("cse-data-science", "CSE (Data Science)"),
+    "Computer Science and Engineering (Cyber Security)": ("cse-cyber-security", "CSE (Cyber Security)"),
+    "Applied Electronics & Instrumentation": ("aei", "Applied Electronics & Instrumentation (AEI)"),
+    "Electronics and Computer Engineering": ("electronics-computer", "Electronics & Computer Engineering"),
+    "Robotics & Automation": ("robotics-automation", "Robotics & Automation"),
+    "Mechatronics Engineering": ("mechatronics", "Mechatronics"),
+    "Chemical Engineering": ("chemical", "Chemical Engineering"),
+    "Bio Medical Engineering": ("biomedical", "Biomedical Engineering"),
+    "Aeronautical Engineering": ("aeronautical", "Aeronautical Engineering"),
+    "Computer Science and Business Systems": ("csbs", "CS & Business Systems (CSBS)"),
+    "Food Technology": ("food-technology", "Food Technology"),
+}
+CUT_CATS = [("sm", "SM"), ("ez", "EZ"), ("mu", "MU"), ("bh", "BH"), ("la", "LA"), ("sc", "SC"), ("st", "ST"), ("ew", "EWS")]
+CUT_PAGES = []  # (path, label, n)
+RANGE_PAGES = []
+KTYPE = {"G": "Government", "N": "Govt-controlled", "S": "Self-financing"}
+
+
+def cut_path(course):
+    return "keam-cutoff-" + (SHORT[course][0] if course in SHORT else slug(course))
+
+
+def cut_label(course):
+    return SHORT[course][1] if course in SHORT else course
+
+
+
 for c in colleges:
     keam_html = keam_table(c)
     loc = c["place"] if c["place"] == c["district"] else f'{c["place"]}, {c["district"]}'
@@ -301,7 +379,7 @@ for c in colleges:
   <div class="crumbs"><a href="/">All colleges</a> › <a href="/?d={e(c["district"])}">{e(c["district"])}</a></div>
   <h1>{e(c["name"])}</h1>
   <p>{e(loc)} · {"Government" if is_gov(c) else "Self-financing"} · KTU affiliated</p>
-  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><button class="btn btn-light btn-sm follow" id="follow" type="button">＋ Follow</button><a class="btn btn-light btn-sm" href="/compare?c={c["id"]}">⇄ Compare</a>{'<a class="btn btn-light btn-sm" href="#keam">KEAM ranks</a>' if keam_html else ''}<a class="btn btn-light btn-sm" href="#community">Events · Q&amp;A · Photos</a></div>
+  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><button class="btn btn-light btn-sm follow" id="follow" type="button">＋ Follow</button><a class="btn btn-light btn-sm" href="/compare?c={c["id"]}">⇄ Compare</a>{'<a class="btn btn-light btn-sm" href="#seats">Seats &amp; fees</a>' if SEATS["colleges"].get(c["id"]) else ''}{'<a class="btn btn-light btn-sm" href="#keam">KEAM ranks</a>' if keam_html else ''}<a class="btn btn-light btn-sm" href="#community">Events · Q&amp;A · Photos</a></div>
 </div>"""
     facts = [("College code", c["code"]), ("Location", loc), ("District", c["district"]),
              ("Established", str(c["year"]) if c["year"] else ""), ("Type", c["type"]), ("Managed by", c["management"])]
@@ -315,9 +393,63 @@ for c in colleges:
                     f'<p class="meta" style="margin:10px 0 0">Source: KTU college-wise pass percentage report. <a href="/ranking">See full ranking</a></p>')
     else:
         res_html = f'<p class="meta">Not in KTU\'s {META["batch"]} college-wise pass list (KTU ranked only colleges with 100 or more registered students). <a href="/ranking">See ranking</a></p>'
+    seats_html = seats_table(c)
+    sc = SEATS["colleges"].get(c["id"])
+    krows = keam_rows(c)
+    kmain = [x for x in krows if x.get("sm")]
+    cse = next((x for x in kmain if x["course"] == "Computer Science and Engineering"), None)
+    best_k = min(kmain, key=lambda x: x["sm"]) if kmain else None
+    same = [x for x in colleges if x["district"] == c["district"] and x["id"] != c["id"]]
+    same_r = sorted([x for x in same if x.get("result")], key=lambda x: x["result"]["rank"])
+    drank = (sorted([x for x in colleges if x["district"] == c["district"] and x.get("result")], key=lambda x: x["result"]["rank"]).index(c) + 1) if r else None
+    ov = [f'{c["name"]} is a {"government" if is_gov(c) else "self-financing"} engineering college in {loc}, affiliated to APJ Abdul Kalam Technological University (KTU)'
+          + (f', established in {c["year"]}' if c["year"] else "") + "."]
+    if r:
+        ov.append(f'In the B.Tech {META["batch"]} batch, {r["pct"]:.1f}% of its students passed ({r["passed"]} of {r["registered"]}), ranking it #{r["rank"]} of {META["total"]} KTU colleges and #{drank} in {c["district"]} district.')
+    if kmain:
+        ov.append(f'It admitted KEAM students to {len({x["course"] for x in kmain})} B.Tech branches in the {KEAM["round"]}'
+                  + (f'; the last State merit rank for Computer Science was {cse["sm"]:,}' if cse else "")
+                  + (f'. The most competitive branch was {best_k["course"]} (last rank {best_k["sm"]:,}).' if best_k and best_k is not cse else "."))
+    if sc:
+        cse_s = next((b for b in sc["branches"] if b["b"] == "CS"), None)
+        ov.append(f'It has {sc["total"]} B.Tech seats in {len(sc["branches"])} branches'
+                  + (f', including {cse_s["seats"]} in Computer Science' if cse_s else "")
+                  + (f'; the CEE-allotted fee for CSE is {inr(cse_s["fee"])} a year' if cse_s and cse_s.get("fee") else "") + ".")
+    overview_html = f'<section class="panel" style="margin-bottom:18px"><h2>Overview</h2><p style="margin:0">{e(" ".join(ov))}</p></section>'
+    faq = []
+    if r:
+        faq.append((f'What is the KTU pass percentage of {c["name"]}?',
+                    f'{r["pct"]:.2f}% for the B.Tech {META["batch"]} batch ({r["passed"]} of {r["registered"]} students passed), KTU rank #{r["rank"]} of {META["total"]}.'))
+    if cse:
+        faq.append((f'What KEAM rank is needed for CSE at {c["name"]}?',
+                    f'In the {KEAM["round"]}, the last State merit rank allotted for Computer Science and Engineering was {cse["sm"]:,}.'))
+    if kmain:
+        faq.append((f'Which branches does {c["name"]} offer through KEAM?',
+                    ", ".join(sorted({x["course"] for x in kmain})) + "."))
+    if sc:
+        faq.append((f'How many B.Tech seats does {c["name"]} have?',
+                    f'{sc["total"]} seats in {len(sc["branches"])} branches: ' + ", ".join(f'{b["name"]} {b["seats"]}' for b in sorted(sc["branches"], key=lambda x: -x["seats"])) + " (KEAM 2026 prospectus)."))
+        fees = sorted({b["fee"] for b in sc["branches"] if b.get("fee")})
+        if fees:
+            faq.append((f'What is the fee at {c["name"]} for KEAM seats?',
+                        (f'{inr(fees[0])} a year' if len(fees) == 1 else f'{inr(fees[0])} to {inr(fees[-1])} a year depending on the branch')
+                        + " for the lowest-fee seats CEE allots in 2026-27"
+                        + (", with higher full-fee seats in some branches" if any(b.get("fee2") for b in sc["branches"]) else "") + "."))
+    faq.append((f'Is {c["name"]} a government college?',
+                f'{"Yes" if is_gov(c) else "No"}. It is listed as {c["type"]}' + (f', managed by {c["management"]}' if c["management"] else "") + "."))
+    faq_block = ('<section class="panel" style="margin-top:18px"><h2>Common questions</h2>'
+                 + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq) + "</section>")
+    near = same_r[:6] + sorted([x for x in same if not x.get("result")], key=lambda x: x["name"])[: max(0, 6 - len(same_r[:6]))]
+    near_block = ('<section class="panel" style="margin-top:18px"><h2>Other colleges in ' + e(c["district"]) + '</h2><div class="near">'
+                  + "".join(f'<a href="/{x["id"]}">{e(x["name"])}' + (f'<small>KTU #{x["result"]["rank"]} · {x["result"]["pct"]:.1f}% pass</small>' if x.get("result") else "<small>" + ("Government" if is_gov(x) else "Self-financing") + "</small>") + "</a>" for x in near)
+                  + f'</div><p class="meta" style="margin:10px 0 0"><a href="/{best_path(c["district"])}">Best engineering colleges in {e(c["district"])} →</a></p></section>') if near else ""
+    if kmain:
+        near_block += ('<p class="meta" style="margin-top:12px">KEAM cut-offs by branch: '
+                       + " · ".join(f'<a href="/{cut_path(x)}">{e(cut_label(x))}</a>' for x in sorted({x["course"] for x in kmain}) if x in SHORT) + "</p>")
     body = f"""
 <div class="layout">
   <div>
+    {overview_html}
     <section class="panel reviews-sec" id="reviews-sec" style="margin-bottom:18px">
       <div class="sec-head" style="margin-bottom:8px"><h2 style="margin:0">Student reviews</h2><a class="btn btn-sm" href="#rate">★ Write a review</a></div>
       <div id="summary"><p class="meta">Loading ratings…</p></div>
@@ -337,6 +469,7 @@ for c in colleges:
       <div id="reviews"><p class="meta">Loading reviews…</p></div>
     </section>
     <section class="panel" style="margin-bottom:18px"><h2>KTU results</h2>{res_html}</section>
+    {seats_html}
     {keam_html}
     <section class="panel" id="community">
       <div class="ctabs" role="tablist">
@@ -344,6 +477,7 @@ for c in colleges:
         <button data-tab="feedback">Feedback <span id="nfb"></span></button>
         <button data-tab="qa">Q&amp;A <span id="nqa"></span></button>
         <button data-tab="photos">Photos <span id="nph"></span></button>
+        <button data-tab="placements">Placements <span id="npl"></span></button>
         <button data-tab="clubs">Clubs <span id="ncl"></span></button>
         <button data-tab="seniors">Seniors <span id="nsn"></span></button>
       </div>
@@ -397,6 +531,21 @@ for c in colleges:
         </form>
         <div id="phlist"><p class="meta">Loading photos…</p></div>
       </div>
+      <div class="ctab hide" id="placements">
+        <p class="meta" style="margin-top:0">Companies that recruited from this college, reported by verified students and checked before they appear.</p>
+        <div id="plgate"></div>
+        <form id="plform" class="form hide" novalidate>
+          <div class="two"><div class="field"><label for="plcompany">Company</label><input id="plcompany" maxlength="80" placeholder="e.g. TCS, UST, Infosys"></div>
+            <div class="field"><label for="plyear">Placement season (year)</label><input id="plyear" type="number" min="2015" max="2035" inputmode="numeric" placeholder="e.g. 2026"></div></div>
+          <div class="field"><label for="plrole">Role <span class="meta">optional</span></label><input id="plrole" maxlength="80" placeholder="e.g. Software Engineer, Graduate Trainee"></div>
+          <div class="two"><div class="field"><label for="plctc">Package <span class="meta">optional · lakh per year</span></label><input id="plctc" type="number" min="1" max="100" step="0.1" inputmode="decimal" placeholder="e.g. 3.6"></div>
+            <div class="field"><label for="ploffers">Students hired <span class="meta">optional</span></label><input id="ploffers" type="number" min="1" max="500" inputmode="numeric" placeholder="e.g. 12"></div></div>
+          <p class="note">Only add drives you know happened at this college. Entries are checked before they're published.</p>
+          <button class="btn btn-sm" type="submit">Add placement</button>
+        </form>
+        <div id="plsum"></div>
+        <div id="pllist"><p class="meta">Loading placements…</p></div>
+      </div>
       <div class="ctab hide" id="clubs">
         <p class="meta" style="margin-top:0">Technical clubs, IEEE, IEDC, TinkerHub, NSS, arts and sports clubs at this college.</p>
         <div id="clgate"></div>
@@ -423,6 +572,8 @@ for c in colleges:
         <div id="snlist"><p class="meta">Loading seniors…</p></div>
       </div>
     </section>
+    {faq_block}
+    {near_block}
   </div>
   <aside>
     <section class="panel" id="rate" style="margin-bottom:18px">
@@ -462,13 +613,20 @@ for c in colleges:
           "url": f'{SITE}/{c["id"]}'}
     if c["year"]:
         ld["foundingDate"] = str(c["year"])
+    faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+    crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "KTU Campus", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": f'Colleges in {c["district"]}', "item": f'{SITE}/{best_path(c["district"])}'},
+        {"@type": "ListItem", "position": 3, "name": c["name"], "item": f'{SITE}/{c["id"]}'}]}
     write(f'{c["id"]}.html', page(
-        f'{c["name"]} – KTU Result, Reviews, Fees & Placements | KTU Campus',
+        f'{c["name"]} – {"KEAM Cut-off, " if kmain else ""}Fees, Seats, KTU Result & Reviews | KTU Campus',
         (f'{c["name"]}, {loc}: KTU rank #{r["rank"]} with {r["pct"]}% B.Tech pass ({META["batch"]}). ' if r else f'{c["name"]}, {loc}. ')
-        + 'Student reviews, events, feedback and Q&A on faculty, placements, labs, hostel and fees.',
+        + (f'KEAM 2026 CSE last rank {cse["sm"]:,}. ' if cse else "")
+        + 'Student reviews, fees, placements, events and Q&A.',
         body, f'/{c["id"]}', hero=hero,
         script=f'<script type="module" src="/assets/college.js?v={V}"></script><script type="module" src="/assets/community.js?v={V}"></script><script type="module" src="/assets/more.js?v={V}"></script>',
-        extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>',
+        extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script><script type="application/ld+json">{json.dumps(faq_ld)}</script><script type="application/ld+json">{json.dumps(crumbs_ld)}</script>',
         body_attr=f' data-college="{c["id"]}"',
     ))
 
@@ -508,6 +666,7 @@ write("admin.html", page(
     <section class="panel"><h2>Events waiting (<span id="n-events">0</span>)</h2><div id="q-events"></div></section>
     <section class="panel"><h2>Photos waiting (<span id="n-photos">0</span>)</h2><div id="q-photos"></div></section>
     <section class="panel"><h2>Clubs waiting (<span id="n-clubs">0</span>)</h2><div id="q-clubs"></div></section>
+    <section class="panel"><h2>Placements waiting (<span id="n-placements">0</span>)</h2><div id="q-placements"></div></section>
     <section class="panel"><h2>Seniors waiting (<span id="n-mentors">0</span>)</h2><div id="q-mentors"></div></section>
     <section class="panel"><h2>Feedback waiting (<span id="n-feedback">0</span>)</h2><div id="q-feedback"></div></section>
     <section class="panel"><h2>Questions waiting (<span id="n-questions">0</span>)</h2><div id="q-questions"></div></section>
@@ -617,7 +776,7 @@ write("keam.html", page(
   <div class="panel" style="margin-top:18px">
     <h2>How this works</h2>
     <p>We compare your rank with the <b>last rank allotted</b> in each college and branch in CEE Kerala's latest allotment. <b>Likely</b>: your rank is well inside last year's cut-off. <b>Possible</b>: just inside. <b>Reach</b>: slightly outside, but these often open up in later rounds. If you're in a reserved category, you're matched on both State merit and your category, whichever is better.</p>
-    <p class="meta">Cut-offs change every year with seats and applicants. Use this to shortlist, then fill your options on cee.kerala.gov.in.</p>
+    <p class="meta">Cut-offs change every year with seats and applicants. Use this to shortlist, then fill your options on cee.kerala.gov.in. See the full <a href="/keam-cutoff">college-wise cut-off tables for every branch</a>.</p>
   </div>
 </section>""", "/keam",
     hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › KEAM</div><h1>KEAM rank predictor</h1><p>Your rank → the colleges and branches you can get, from official CEE Kerala last ranks</p></div>',
@@ -663,12 +822,128 @@ best_page("best-government-engineering-colleges-in-kerala", "Best Government Eng
 best_page("best-self-financing-engineering-colleges-in-kerala", "Best Self-financing Engineering Colleges in Kerala",
           "Self-financing KTU engineering colleges ranked by official KTU pass results, with student reviews.", [c for c in colleges if not is_gov(c)])
 
+
+# ── KEAM cut-off pages (one per branch) ──────────────────────────
+if KEAM:
+    by_course = {}
+    for r in KEAM["rows"]:
+        if r.get("sm") and r.get("cid") in by_id:
+            by_course.setdefault(r["course"], []).append(r)
+    for course, rows in sorted(by_course.items(), key=lambda kv: -len(kv[1])):
+        if len(rows) < 4:
+            continue
+        rows = sorted(rows, key=lambda r: r["sm"])
+        label, path = cut_label(course), cut_path(course)
+        def sf(r):
+            sc_ = SEATS["colleges"].get(r["cid"])
+            return next((b for b in sc_["branches"] if b["name"] == r["course"]), None) if sc_ else None
+        trs = "".join(
+            f'<tr><td>{i + 1}</td><th scope="row"><a href="/{r["cid"]}">{e(by_id[r["cid"]]["name"])}</a>'
+            f'<small>{e(by_id[r["cid"]]["district"])} · {KTYPE.get(r["type"], "")}</small></th>'
+            + "".join(f'<td>{r[k]:,}</td>' if r.get(k) else "<td>–</td>" for k, _ in CUT_CATS)
+            + (f'<td>{sf(r)["seats"]}</td>' if sf(r) else "<td>–</td>")
+            + (f'<td>{inr(sf(r)["fee"])}</td>' if sf(r) and sf(r).get("fee") else "<td>–</td>") + "</tr>"
+            for i, r in enumerate(rows))
+        gov = [r for r in rows if r["type"] in ("G", "N")]
+        sf = [r for r in rows if r["type"] == "S"]
+        top = rows[0]
+        faq = [
+            (f"Which college has the lowest KEAM cut-off for {label}?",
+             f'{by_id[top["cid"]]["name"]}: the last State merit rank allotted was {top["sm"]:,} in the {KEAM["round"]}.'),
+            (f"What KEAM rank do I need for {label} in a government college?",
+             (f'In the {KEAM["round"]}, State merit last ranks for {label} in government and government-controlled colleges ranged from '
+              f'{gov[0]["sm"]:,} ({by_id[gov[0]["cid"]]["name"]}) to {gov[-1]["sm"]:,} ({by_id[gov[-1]["cid"]]["name"]}).') if gov else
+             f"No government college offered {label} in this allotment."),
+            (f"What KEAM rank do I need for {label} in a self-financing college?",
+             (f'Self-financing colleges closed {label} between ranks {sf[0]["sm"]:,} and {sf[-1]["sm"]:,} (State merit).') if sf else
+             f"No self-financing college offered {label} in this allotment."),
+        ]
+        faq_html = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)
+        faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+        crumbs_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "KTU Campus", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "KEAM cut-offs", "item": SITE + "/keam-cutoff"},
+            {"@type": "ListItem", "position": 3, "name": label, "item": f"{SITE}/{path}"}]}
+        h1 = f"KEAM Cut-off for {label} in Kerala"
+        lead = (f"College-wise KEAM last ranks for {label} in {len(rows)} KTU colleges, by category — "
+                f"{KEAM['round']} (CEE Kerala, {KEAM['date']}).")
+        body = f"""
+<section class="sec">
+  <div class="panel" style="margin-bottom:18px">
+    <p style="margin:0">The table shows the <b>last rank allotted</b> in each college for {e(label)}. If your KEAM rank is lower (better) than a college's last rank in your category, you had a good chance of a seat there. Ranks are sorted by State merit (SM).</p>
+    <div class="row" style="margin-top:12px"><a class="btn btn-sm" href="/keam?branch={quote(course)}">Check my rank</a><a class="btn btn-ghost btn-sm" href="/keam-cutoff">All branches</a></div>
+  </div>
+  <div class="panel"><div class="tablewrap"><table class="keam cut"><thead><tr><th>#</th><th>College</th>{"".join(f'<th>{l}</th>' for _, l in CUT_CATS)}<th>Seats</th><th>Fee / yr</th></tr></thead><tbody>{trs}</tbody></table></div>
+  <p class="meta">SM = State merit, EZ = Ezhava, MU = Muslim, BH = OBC Hindu, LA = Latin Catholic, SC/ST, EWS. A dash means no seat in that category. Fee / yr = lowest CEE-allotted fee for 2026-27. Sources: CEE Kerala last-rank list ({e(KEAM["date"])}), KEAM 2026 prospectus and CEE fee notification.</p></div>
+  <div class="panel" style="margin-top:18px"><h2>Common questions</h2>{faq_html}</div>
+</section>
+<script type="application/ld+json">{json.dumps(faq_ld)}</script>
+<script type="application/ld+json">{json.dumps(crumbs_ld)}</script>"""
+        write(path + ".html", page(
+            f"KEAM 2026 Cut-off for {label}: College-wise Last Ranks | KTU Campus", lead, body, "/" + path,
+            hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › <a href="/keam-cutoff">KEAM cut-offs</a></div><h1>{e(h1)}</h1><p>{e(lead)}</p></div>'))
+        CUT_PAGES.append((path, label, len(rows)))
+
+
+    # ── Rank-range pages: "colleges for KEAM rank 10,000 to 20,000" ──
+    RANGES = [(1, 5000), (5000, 10000), (10000, 20000), (20000, 30000), (30000, 40000), (40000, 50000), (50000, 70000)]
+    RANGE_PAGES = []
+    allrows = sorted([r for r in KEAM["rows"] if r.get("sm") and r.get("cid") in by_id], key=lambda r: r["sm"])
+    for a, b in RANGES:
+        band = [r for r in allrows if a <= r["sm"] < b]
+        if not band:
+            continue
+        path = f"keam-rank-{a if a > 1 else 0}-to-{b}"
+        lbl = f"{a:,} to {b:,}" if a > 1 else f"under {b:,}"
+        h1 = f"Colleges for KEAM Rank {lbl[0].upper() + lbl[1:]}"
+        trs = "".join(
+            f'<tr><td>{r["sm"]:,}</td><th scope="row"><a href="/{r["cid"]}">{e(by_id[r["cid"]]["name"])}</a><small>{e(by_id[r["cid"]]["district"])} · {KTYPE.get(r["type"], "")}</small></th>'
+            f'<td class="br">' + (f'<a href="/{cut_path(r["course"])}">{e(r["course"])}</a>' if r["course"] in SHORT else e(r["course"])) + '</td></tr>'
+            for r in band)
+        gov = [r for r in band if r["type"] in ("G", "N")]
+        cse = [r for r in band if r["course"] == "Computer Science and Engineering"]
+        lead = (f"{len(band)} college-branch options whose last State merit rank fell between {a:,} and {b:,} in the {KEAM['round']}"
+                f" — {len(gov)} in government or government-controlled colleges.")
+        faq = [(f"Which colleges can I get with a KEAM rank of {lbl}?",
+                f"In the {KEAM['round']}, {len(band)} branches in {len({r['cid'] for r in band})} colleges closed with a State merit last rank in this range, "
+                f"including {', '.join(list(dict.fromkeys(by_id[r['cid']]['name'] for r in band))[:5])}."),
+               (f"Can I get Computer Science with a KEAM rank of {lbl}?",
+                (f"Yes. {len(cse)} colleges closed CSE in this range, e.g. {by_id[cse[0]['cid']]['name']} (last rank {cse[0]['sm']:,})." if cse else
+                 "No college closed CSE (State merit) within this range; check the next range or related branches."))]
+        nav = " · ".join((f"<b>{('Under ' + format(y, ',')) if x == 1 else format(x, ',') + '–' + format(y, ',')}</b>" if (x, y) == (a, b) else
+                          f'<a href="/keam-rank-{x if x > 1 else 0}-to-{y}">{("Under " + format(y, ",")) if x == 1 else format(x, ",") + "–" + format(y, ",")}</a>') for x, y in RANGES)
+        body = f"""
+<section class="sec">
+  <div class="panel" style="margin-bottom:18px">
+    <p style="margin:0">These branches closed (last rank allotted, State merit) between ranks {a:,} and {b:,}. With a rank in this range you can expect the options lower in the list; reserved-category students often get options above. Ranks rise and fall a little each year.</p>
+    <p class="meta" style="margin:10px 0 0">Other ranges: {nav}</p>
+    <div class="row" style="margin-top:12px"><a class="btn btn-sm" href="/keam?rank={a if a > 1 else ''}">Check my exact rank</a><a class="btn btn-ghost btn-sm" href="/keam-cutoff">Cut-offs by branch</a></div>
+  </div>
+  <div class="panel"><div class="tablewrap"><table class="keam cut rng"><thead><tr><th>Last rank (SM)</th><th>College</th><th>Branch</th></tr></thead><tbody>{trs}</tbody></table></div>
+  <p class="meta">Source: CEE Kerala last-rank list, {e(KEAM["date"])}.</p></div>
+  <div class="panel" style="margin-top:18px"><h2>Common questions</h2>{"".join(f"<h3>{e(q)}</h3><p>{e(x)}</p>" for q, x in faq)}</div>
+</section>
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in faq]})}</script>"""
+        write(path + ".html", page(f"{h1} – KEAM 2026 Last Ranks | KTU Campus", lead, body, "/" + path,
+              hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › <a href="/keam-cutoff">KEAM cut-offs</a></div><h1>{e(h1)}</h1><p>{e(lead)}</p></div>'))
+        RANGE_PAGES.append((path, lbl, len(band)))
+
+    links = "".join(f'<a class="cut-link" href="/{p}"><b>{e(l)}</b><small>{n} colleges</small></a>' for p, l, n in CUT_PAGES)
+    rlinks = "".join(f'<a class="cut-link" href="/{p}"><b>Rank {e(l)}</b><small>{n} options</small></a>' for p, l, n in RANGE_PAGES)
+    write("keam-cutoff.html", page(
+        "KEAM 2026 Cut-off Ranks for Every Branch & College in Kerala | KTU Campus",
+        f"KEAM last ranks for CSE, ECE, EEE, Mechanical, Civil, AI and more, college-wise and category-wise, from the {KEAM['round']}.",
+        f'<section class="sec"><div class="panel" style="margin-bottom:18px"><p style="margin:0">Pick a branch to see the last KEAM rank allotted in every KTU college, for each category. Or <a href="/keam">enter your rank</a> to see where you can get in.</p></div><h2>By branch</h2><div class="cut-links">{links}</div><h2 style="margin-top:22px">By rank</h2><div class="cut-links">{rlinks}</div></section>',
+        "/keam-cutoff",
+        hero=f'<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › KEAM cut-offs</div><h1>KEAM cut-off ranks by branch</h1><p>College-wise last ranks from CEE Kerala — {e(KEAM["round"])}</p></div>'))
+
 # ── 404, sitemap, robots ─────────────────────────────────────────
 write("404.html", page("Page not found | KTU Campus", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/compare", SITE + "/keam", SITE + "/events", SITE + "/qa"] + [f"{SITE}/{p}" for p in BEST_PAGES] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/compare", SITE + "/keam", SITE + "/keam-cutoff"] + [f"{SITE}/{p}" for p, _, _ in CUT_PAGES + RANGE_PAGES] + [SITE + "/events", SITE + "/qa"] + [f"{SITE}/{p}" for p in BEST_PAGES] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
