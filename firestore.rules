@@ -225,6 +225,21 @@ service cloud.firestore {
       allow delete: if isAdmin() || me(resource.data.uid);
     }
 
+    // Placement drives reported by verified students of the college; published by admins.
+    match /placements/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','college','company','year','role','ctc','offers','status','created'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college)
+        && okText(request.resource.data.company, 2, 80) && okText(request.resource.data.role, 0, 80)
+        && request.resource.data.year is int && request.resource.data.year >= 2015 && request.resource.data.year <= 2035
+        && (!('ctc' in request.resource.data) || (request.resource.data.ctc is number && request.resource.data.ctc >= 1 && request.resource.data.ctc <= 100))
+        && (!('offers' in request.resource.data) || (request.resource.data.offers is int && request.resource.data.offers >= 1 && request.resource.data.offers <= 500));
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
     match /clubs/{id} {
       allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
       allow create: if signedIn()
