@@ -24,7 +24,8 @@ service cloud.firestore {
 
     function validRating(v) { return v is int && v >= 0 && v <= 5; }
     function validReview(d) {
-      return d.keys().hasOnly(['college','uid','status','verified','anon','name','ratings','overall','text','course','batch','fee','placement','created','updated'])
+      return d.keys().hasOnly(['college','uid','status','verified','anon','name','ratings','overall','text','course','batch','fee','pkg','placement','created','updated'])
+        && (!('pkg' in d) || ((d.pkg is int || d.pkg is float) && d.pkg >= 0 && d.pkg <= 100))
         && d.anon is bool && d.name is string
         && (d.anon ? d.name == '' : (d.name.size() > 0 && d.name.size() <= 80 && d.name == request.auth.token.name))
         && d.college is string && d.college.size() < 120
@@ -194,6 +195,70 @@ service cloud.firestore {
         && okText(request.resource.data.note, 0, 300);
       allow update: if isAdmin();
       allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // ── Campus photos, clubs, seniors, follows ──
+    // Photos: a small thumbnail (public once approved) + the full image in photoFull/{same id}.
+    match /photos/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','college','caption','thumb','status','created'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college)
+        && okText(request.resource.data.caption, 0, 120)
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() < 100000
+        && request.resource.data.thumb.matches('data:image/jpeg;base64,.*');
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+    match /photoFull/{id} {
+      allow read: if isAdmin() || (exists(/databases/$(database)/documents/photos/$(id))
+        && (get(/databases/$(database)/documents/photos/$(id)).data.status == 'approved'
+            || get(/databases/$(database)/documents/photos/$(id)).data.uid == request.auth.uid));
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','college','img'])
+        && request.resource.data.uid == request.auth.uid
+        && exists(/databases/$(database)/documents/photos/$(id))
+        && get(/databases/$(database)/documents/photos/$(id)).data.uid == request.auth.uid
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && request.resource.data.img.matches('data:image/jpeg;base64,.*');
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    match /clubs/{id} {
+      allow read: if resource.data.status == 'approved' || me(resource.data.uid) || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','college','name','kind','link','desc','status','created'])
+        && request.resource.data.uid == request.auth.uid && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college)
+        && okText(request.resource.data.name, 2, 80) && okText(request.resource.data.kind, 1, 40)
+        && okText(request.resource.data.desc, 0, 400)
+        && request.resource.data.link is string && request.resource.data.link.size() <= 300
+        && (request.resource.data.link == '' || request.resource.data.link.matches('^https://.+'));
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Seniors who offer to answer juniors' questions. Always listed with their Google name.
+    match /mentors/{uid} {
+      allow read: if resource.data.status == 'approved' || me(uid) || isAdmin();
+      allow create, update: if isAdmin() || (me(uid)
+        && request.resource.data.keys().hasOnly(['uid','college','name','branch','year','topics','link','status','created'])
+        && request.resource.data.uid == uid && request.resource.data.status == 'pending'
+        && verifiedFor(request.resource.data.college)
+        && request.resource.data.name == request.auth.token.name && okText(request.resource.data.name, 1, 80)
+        && okText(request.resource.data.branch, 1, 60) && request.resource.data.year is int
+        && okText(request.resource.data.topics, 5, 200)
+        && request.resource.data.link is string && request.resource.data.link.size() <= 300
+        && (request.resource.data.link == '' || request.resource.data.link.matches('^https://.+')));
+      allow delete: if isAdmin() || me(uid);
+    }
+
+    // Colleges a student follows (private to them).
+    match /follows/{uid} {
+      allow read, write: if me(uid)
+        && (request.resource == null || (request.resource.data.keys().hasOnly(['colleges','updated'])
+            && request.resource.data.colleges is list && request.resource.data.colleges.size() <= 30));
     }
 
     // Verified-student status. Set only by admins.
