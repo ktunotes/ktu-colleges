@@ -196,3 +196,9 @@ export function reviewCard(r, collegeName, collegeId) {
     <div class="rcard-who">${whoHtml(r)}${r.course ? " · " + esc(r.course) : ""}</div>
     <div class="rcard-col">${esc(collegeName || "")}</div></a>`;
 }
+
+// Phone "More" menu: close it when tapping elsewhere.
+document.addEventListener("click", (e) => {
+  const m = document.querySelector(".tb-more[open]");
+  if (m && !m.contains(e.target)) m.open = false;
+});
