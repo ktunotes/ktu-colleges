@@ -297,7 +297,7 @@ home_body = f"""
 """
 ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Campus by KTUNotes", "url": SITE + "/"}
 write("index.html", page(
-    f"KTU College Ranking by Results ({META['batch']}), & Student Reviews | KTU Campus",
+    f"KTU College Ranking by Results ({META['batch']}) & Student Reviews | KTU Campus",
     f"KTU college ranking by official B.Tech pass percentage ({META['batch']} batch), plus student ratings, reviews and fees for all {len(colleges)} KTU engineering colleges in Kerala. #1: {best['name']} ({best['result']['pct']}%).",
     home_body, "/", hero=home_hero,
     script=f'<script type="module" src="/assets/home.js?v={V}"></script>',
