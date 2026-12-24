@@ -443,3 +443,7 @@ table.rng td.br{text-align:left;white-space:normal;font-size:13px}
   .hero-home .stats b{font-size:19px}
   .hero-home .stats span,.hero-home .stats small{font-size:10.5px;line-height:1.2}
 }
+
+/* ═══ Full-width layout: use the whole screen, keep long text readable ═══ */
+.wrap{max-width:none;padding-left:clamp(16px,3.5vw,64px);padding-right:clamp(16px,3.5vw,64px)}
+.hero p,.panel > p,.sec-head p,.about p{max-width:900px}
