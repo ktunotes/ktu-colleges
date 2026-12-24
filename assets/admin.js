@@ -128,11 +128,8 @@ async function loadPublished() {
   };
 }
 
-/** Pending events / feedback / questions: approve or reject. */
+/** Pending feedback / questions: approve or reject. */
 const QUEUES = {
-  events: (r) => `<div><b>${esc(r.title)}</b> · ${esc(r.kind)} · ${esc(r.mode)}</div>
-    <div class="meta">${esc(nameOf(r.college))} · ${esc(r.start)}${r.end && r.end !== r.start ? " to " + esc(r.end) : ""}${r.venue ? " · " + esc(r.venue) : ""}</div>
-    <p style="margin:0;white-space:pre-wrap">${esc(r.desc)}</p>${r.link ? `<div class="meta">Link: <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div>` : ""}`,
   feedback: (r) => `<div><b>${esc(nameOf(r.college))}</b> · <span class="tag">${esc(r.topic)}</span> · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>
     <p style="margin:0;white-space:pre-wrap">${esc(r.text)}</p>`,
   reels: (r) => `<div><b>${esc(nameOf(r.college))}</b> · ${r.platform === "youtube" ? "YouTube" : "Instagram"} reel · ${r.anon === false ? "Posting as <b>" + esc(r.name) + "</b>" : "Anonymous"}</div>

@@ -50,7 +50,7 @@ async function show(u) {
   const st = $("vstatus");
   if (!u) {
     $("vform").classList.add("hide");
-    st.innerHTML = `<p>Sign in with Google first. Only verified students can review their college, post its events, give feedback and answer questions — anonymously or with their name.</p><button class="btn" id="vsign">Sign in with Google</button>`;
+    st.innerHTML = `<p>Sign in with Google first. Only verified students can review their college, give feedback and answer questions — anonymously or with their name.</p><button class="btn" id="vsign">Sign in with Google</button>`;
     $("vsign").onclick = () => signIn().catch(() => {});
     return;
   }
@@ -60,7 +60,7 @@ async function show(u) {
   ]);
   if (m && m.exists() && m.data().verified) {
     $("vform").classList.add("hide");
-    st.innerHTML = `<p class="note">✓ You're verified as a student of <b>${esc(nameOf(m.data().college))}</b>. You can now review it, post its events, give feedback and answer questions — anonymously or with your name.</p>
+    st.innerHTML = `<p class="note">✓ You're verified as a student of <b>${esc(nameOf(m.data().college))}</b>. You can now review it, give feedback and answer questions — anonymously or with your name.</p>
       <a class="btn" href="/${m.data().college}#rate">Write your review</a>`;
     return;
   }

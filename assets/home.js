@@ -78,16 +78,10 @@ try {
 renderTopRated();
 render();
 
-/* ── Upcoming events + latest questions ───────────────────────── */
-import { eventCard, todayISO, whoHtml, ago } from "./app.js";
+/* ── Latest questions ─────────────────────────────────────────── */
+import { whoHtml, ago } from "./app.js";
 import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 (async () => {
-  try {
-    const t = todayISO();
-    const s = await getDocs(query(collection(db, "events"), where("status", "==", "approved")));
-    const up = s.docs.map((d) => d.data()).filter((e) => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 4);
-    if (up.length) $("hevents").innerHTML = up.map((e) => eventCard(e, (byId[e.college] || {}).name, e.college)).join("");
-  } catch (e) {}
   try {
     const s = await getDocs(query(collection(db, "questions"), where("status", "==", "approved")));
     const qs = s.docs.map((d) => d.data()).sort((a, b) => (b.created?.seconds || 0) - (a.created?.seconds || 0)).slice(0, 5);
@@ -125,13 +119,10 @@ onUser(async (u) => {
     const f = await _g(_d(db, "follows", u.uid));
     const ids = f.exists() ? (f.data().colleges || []).filter((id) => byId[id]) : [];
     if (!ids.length) { sec.classList.add("hide"); return; }
-    const t = todayISO();
-    const ev = await getDocs(query(collection(db, "events"), where("status", "==", "approved"))).then((s) => s.docs.map((d) => d.data())).catch(() => []);
     document.getElementById("mine").innerHTML = ids.map((id) => {
       const c = byId[id];
-      const up = ev.filter((e) => e.college === id && (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
-      return `<a class="card" href="/${id}#events"><h3>${esc(c.name)}</h3>
-        <div class="meta">${up.length ? `📅 ${up.length} upcoming event${up.length > 1 ? "s" : ""} · next: ${esc(up[0].title)} (${esc(up[0].start)})` : "No upcoming events"}</div></a>`;
+      return `<a class="card" href="/${id}"><h3>${esc(c.name)}</h3>
+        <div class="meta">${esc(c.place || "")}${c.district ? " · " + esc(c.district) : ""} · ${esc(c.type || "")}</div></a>`;
     }).join("");
     sec.classList.remove("hide");
   } catch (e) { sec.classList.add("hide"); }

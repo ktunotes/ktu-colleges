@@ -1,7 +1,7 @@
-// College page: events, public feedback and Q&A for one college.
+// College page: public feedback and Q&A for one college.
 import {
   db, auth, onUser, signIn, isAdmin, esc, toast, myMember, identHtml, readIdent, whoHtml, ago,
-  eventCard, todayISO, EVENT_KINDS, FB_TOPICS, parseReel, reelHtml, wireReels,
+  FB_TOPICS, parseReel, reelHtml, wireReels,
 } from "./app.js";
 import {
   doc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp,
@@ -23,58 +23,6 @@ document.querySelectorAll(".ctabs button").forEach((b) => (b.onclick = () => {
 }));
 const startTab = document.querySelector(`.ctabs button[data-tab="${location.hash.slice(1)}"]`);
 if (startTab) startTab.click();
-
-/* ── Events ───────────────────────────────────────────────────── */
-async function loadEvents() {
-  const box = $("evlist");
-  try {
-    const s = await getDocs(query(collection(db, "events"), where("college", "==", ID), where("status", "==", "approved")));
-    const t = todayISO();
-    const rows = s.docs.map((d) => ({ id: d.id, ...d.data() }));
-    const up = rows.filter((e) => (e.end || e.start) >= t).sort((a, b) => a.start.localeCompare(b.start));
-    const past = rows.filter((e) => (e.end || e.start) < t).sort((a, b) => b.start.localeCompare(a.start)).slice(0, 10);
-    $("nev").textContent = up.length || "";
-    box.innerHTML = (up.length ? up.map((e) => eventCard(e) + hideBtn("events", e.id)).join("") : `<p class="empty">No upcoming events listed.</p>`)
-      + (past.length ? `<details class="past"><summary>Past events (${past.length})</summary>${past.map((e) => eventCard(e) + hideBtn("events", e.id)).join("")}</details>` : "");
-    wireHide(box);
-  } catch (e) { box.innerHTML = `<p class="empty">Couldn't load events.</p>`; }
-}
-
-function eventGate() {
-  const g = $("evgate"), f = $("evform");
-  f.classList.add("hide");
-  if (!user) { g.innerHTML = `<p class="meta">Verified students of this college can post its events.</p>${signBtn("evsign")}`; $("evsign").onclick = () => signIn().catch(() => {}); return; }
-  if (!verifiedHere()) { g.innerHTML = `<p class="meta">Only verified students of this college can post its events.</p>${member.verified ? "" : verifyLink}`; return; }
-  g.innerHTML = `<button class="btn btn-sm" id="evopen">+ Post an event</button>`;
-  $("evopen").onclick = () => { g.innerHTML = ""; f.classList.remove("hide"); };
-}
-
-function buildEventForm() {
-  $("evkind").innerHTML = EVENT_KINDS.map((k) => `<option>${k}</option>`).join("");
-  $("evstart").min = $("evend").min = todayISO();
-  $("evform").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const title = $("evtitle").value.trim(), desc = $("evdesc").value.trim(), link = $("evlink").value.trim();
-    const start = $("evstart").value, end = $("evend").value || start;
-    if (title.length < 5) return toast("Add a clear event name.");
-    if (!start) return toast("Choose the start date.");
-    if (end < start) return toast("End date can't be before the start date.");
-    if (desc.length < 20) return toast("Describe the event in a sentence or two.");
-    if (link && !/^https:\/\/\S+\.\S+/.test(link)) return toast("The link must start with https://");
-    const btn = e.submitter || $("evform").querySelector("button[type=submit]");
-    btn.disabled = true;
-    try {
-      await addDoc(collection(db, "events"), {
-        uid: user.uid, college: ID, status: "pending", title: title.slice(0, 120), kind: $("evkind").value,
-        start, end, mode: $("evmode").value, venue: $("evvenue").value.trim().slice(0, 120),
-        link: link.slice(0, 300), desc: desc.slice(0, 2000), created: serverTimestamp(), updated: serverTimestamp(),
-      });
-      $("evform").reset(); $("evform").classList.add("hide");
-      $("evgate").innerHTML = `<p class="note">Thanks! Your event will appear here once it's approved.</p>`;
-    } catch (err) { toast(err.code === "permission-denied" ? "Only verified students of this college can post events." : "Couldn't post. Please try again."); }
-    finally { btn.disabled = false; }
-  });
-}
 
 /* ── Feedback ─────────────────────────────────────────────────── */
 let fbTopic = "";
@@ -256,16 +204,15 @@ function wireHide(root) {
 }
 
 function refresh() {
-  loadEvents(); loadFeedback(); loadQA(); loadReels();
+  loadFeedback(); loadQA(); loadReels();
 }
 
-buildEventForm();
 buildFeedbackForm();
 buildQAForm();
 buildReelForm();
 onUser(async (u) => {
   user = u; admin = isAdmin(u);
   member = await myMember(u);
-  eventGate(); feedbackGate(); qaGate(); reelGate();
+  feedbackGate(); qaGate(); reelGate();
   refresh();
 });

@@ -236,7 +236,7 @@ async function followButton() {
     if (!user) { try { await signIn(); } catch (e) {} return; }
     try {
       await setDoc(doc(db, "follows", user.uid), { colleges: on ? arrayRemove(ID) : arrayUnion(ID), updated: serverTimestamp() }, { merge: true });
-      toast(on ? "Unfollowed." : "Following. New events here show at the top of the home page for you.");
+      toast(on ? "Unfollowed." : "Following. It shows at the top of the home page for you.");
       followButton();
     } catch (e) { toast("Couldn't update. Try again."); }
   };
