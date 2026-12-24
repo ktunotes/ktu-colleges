@@ -15,11 +15,24 @@ from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "15"  # bump to refresh cached CSS/JS
+V = "16"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
 e = html.escape
+
+
+TABS = [("/", "🏫", "Colleges"), ("/reviews", "⭐", "Reviews"), ("/ranking", "🏆", "Ranking"), ("/keam", "🎯", "KEAM")]
+MORE = [("/compare", "⚖️ Compare colleges"), ("https://events.ktunotes.in/", "🎉 Events"), ("/qa", "💬 Q&amp;A"),
+        ("/keam-cutoff", "📊 KEAM cut-offs"), ("/verify", "✅ Verify as a student"), ("https://ktunotes.in/", "📚 KTU Notes")]
+
+
+def tabbar(path):
+    top = path.split("#")[0]
+    tabs = "".join(f'<a href="{u}"{" class=\"on\" aria-current=\"page\"" if (u == top or (u != "/" and top.startswith(u))) else ""}><i>{ic}</i><span>{n}</span></a>' for u, ic, n in TABS)
+    more_on = any(top == u for u, _ in MORE)
+    more = "".join(f'<a href="{u}">{t}</a>' for u, t in MORE)
+    return tabs + f'<details class="tb-more"><summary{" class=\"on\"" if more_on else ""}><i>☰</i><span>More</span></summary><div class="tb-sheet">{more}</div></details>'
 
 
 def page(title, desc, body, path, hero="", script="", extra_head="", body_attr=""):
@@ -37,7 +50,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <meta property="og:url" content="{canon}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KTU Campus">
-<meta property="og:image" content="{SITE}/assets/og.png">
+<meta property="og:image" content="{SITE}/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -45,14 +58,16 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <meta name="theme-color" content="#0b1b3f">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f59e0b'/><text x='16' y='22' font-size='16' text-anchor='middle' font-family='Arial' font-weight='900' fill='%230b1b3f'>K</text></svg>">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
 <link rel="stylesheet" href="/assets/style.css?v={V}">
 {extra_head}
 </head>
 <body{body_attr}>
 <header class="top">
   <div class="wrap bar">
-    <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
+    <a class="brand" href="/"><img class="logo-img" src="/assets/logo.svg" width="40" height="40" alt=""><span>KTU Campus<small>by KTUNotes</small></span></a>
     <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="https://events.ktunotes.in/">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
@@ -66,7 +81,8 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
     <span><a href="/keam-cutoff">KEAM cut-offs</a> · <a href="/best-government-engineering-colleges-in-kerala">Best govt colleges</a> · <a href="/best-self-financing-engineering-colleges-in-kerala">Best self-financing</a> · <a href="/ranking">KTU ranking</a> · <a href="/privacy">Privacy</a> · <a href="https://ktunotes.in/">ktunotes.in</a></span>
   </div>
 </footer>
-<script type="module" src="/assets/app.js?v={V}"></script>
+<nav class="tabbar" aria-label="Sections">{tabbar(path)}</nav>
+<script type="module" src="/assets/app.js"></script>
 {script}
 </body>
 </html>
