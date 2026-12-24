@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "14"  # bump to refresh cached CSS/JS
+V = "15"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -53,7 +53,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/"><span class="logo">K</span><span>KTU Campus<small>by KTUNotes</small></span></a>
-    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="/events">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="https://events.ktunotes.in/">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -252,7 +252,7 @@ home_body = f"""
   <div class="two-col">
     <div>
       <div class="sec-head"><div><h2>Upcoming events</h2><p class="meta">Fests, hackathons and workshops posted by verified students</p></div>
-        <a class="btn btn-ghost btn-sm" href="/events">All events →</a></div>
+        <a class="btn btn-ghost btn-sm" href="https://events.ktunotes.in/">All events →</a></div>
       <div class="panel" id="hevents"><p class="empty">No upcoming events yet. Verified students can post their college's fests and workshops.</p></div>
     </div>
     <div>
@@ -690,22 +690,16 @@ write("privacy.html", page(
 
 # ── Events + Q&A ─────────────────────────────────────────────────
 dist_opts = "".join(f"<option>{d}</option>" for d in DISTRICTS)
-write("events.html", page(
-    "KTU College Events, Tech Fests & Hackathons | KTU Campus",
-    "Upcoming tech fests, hackathons, workshops and cultural fests at KTU engineering colleges in Kerala, posted by verified students.",
-    f"""
-<section class="sec">
-  <div class="filters f-events">
-    <select id="ekind" aria-label="Event type"></select>
-    <select id="edist" aria-label="District"><option value="">All districts</option>{dist_opts}</select>
-    <label class="row" style="font-size:14px"><input type="checkbox" id="epast"> Past events</label>
-    <a class="btn btn-sm f-btn" id="epost" href="/verify">+ Post your college's event</a>
-  </div>
-  <p class="count" id="ecount"></p>
-  <div class="panel" id="elist"><p class="meta">Loading events…</p></div>
-</section>""", "/events",
-    hero='<div class="wrap hero"><div class="crumbs"><a href="/">Home</a> › Events</div><h1>Events at KTU colleges</h1><p>Tech fests, hackathons, workshops and cultural fests, posted by verified students</p></div>',
-    script=f'<script type="module" src="/assets/events.js?v={V}"></script>'))
+# Events moved to their own site; old /events links go there.
+write("events.html", """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Events at KTU colleges moved to events.ktunotes.in</title>
+<link rel="canonical" href="https://events.ktunotes.in/">
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=https://events.ktunotes.in/">
+<script>location.replace("https://events.ktunotes.in/" + location.hash);</script>
+</head><body><p>Events at KTU colleges are now on <a href="https://events.ktunotes.in/">events.ktunotes.in</a>.</p></body></html>
+""")
 write("qa.html", page(
     "KTU College Q&A – Ask Students About Any College | KTU Campus",
     "Ask anything about a KTU engineering college — attendance, hostel, placements, faculty — and get answers from verified students of that college.",
@@ -943,7 +937,7 @@ write("404.html", page("Page not found | KTU Campus", "Page not found.",
                        '<section class="panel" style="margin:18px 0 40px"><h2>Page not found</h2><p><a href="/">See all colleges</a></p></section>',
                        "/404.html", extra_head='<meta name="robots" content="noindex">'))
 today = date.today().isoformat()
-urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/compare", SITE + "/keam", SITE + "/keam-cutoff"] + [f"{SITE}/{p}" for p, _, _ in CUT_PAGES + RANGE_PAGES] + [SITE + "/events", SITE + "/qa"] + [f"{SITE}/{p}" for p in BEST_PAGES] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
+urls = [SITE + "/", SITE + "/reviews", SITE + "/ranking", SITE + "/compare", SITE + "/keam", SITE + "/keam-cutoff"] + [f"{SITE}/{p}" for p, _, _ in CUT_PAGES + RANGE_PAGES] + [SITE + "/qa"] + [f"{SITE}/{p}" for p in BEST_PAGES] + [f'{SITE}/{c["id"]}' for c in colleges] + [SITE + "/privacy"]
 write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
 write("robots.txt", f"User-agent: *\nDisallow: /admin\nDisallow: /verify\nSitemap: {SITE}/sitemap.xml\n")
