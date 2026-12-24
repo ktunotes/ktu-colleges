@@ -15,7 +15,7 @@ from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://" + open(os.path.join(ROOT, "CNAME")).read().strip()
-V = "16"  # bump to refresh cached CSS/JS
+V = "17"  # bump to refresh cached CSS/JS
 colleges = json.load(open(os.path.join(ROOT, "data", "colleges.json"), encoding="utf-8"))
 DISTRICTS = ["Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", "Idukki", "Ernakulam",
              "Thrissur", "Palakkad", "Malappuram", "Kozhikode", "Wayanad", "Kannur", "Kasaragod"]
@@ -23,7 +23,7 @@ e = html.escape
 
 
 TABS = [("/", "🏫", "Colleges"), ("/reviews", "⭐", "Reviews"), ("/ranking", "🏆", "Ranking"), ("/keam", "🎯", "KEAM")]
-MORE = [("/compare", "⚖️ Compare colleges"), ("https://events.ktunotes.in/", "🎉 Events"), ("/qa", "💬 Q&amp;A"),
+MORE = [("/compare", "⚖️ Compare colleges"), ("/qa", "💬 Q&amp;A"),
         ("/keam-cutoff", "📊 KEAM cut-offs"), ("/verify", "✅ Verify as a student"), ("https://ktunotes.in/", "📚 KTU Notes")]
 
 
@@ -68,7 +68,7 @@ def page(title, desc, body, path, hero="", script="", extra_head="", body_attr="
 <header class="top">
   <div class="wrap bar">
     <a class="brand" href="/"><img class="logo-img" src="/assets/logo.svg" width="40" height="40" alt=""><span>KTU Campus<small>by KTUNotes</small></span></a>
-    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="https://events.ktunotes.in/">Events</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
+    <nav><a href="/#all">Colleges</a><a href="/reviews">Reviews</a><a href="/ranking">Ranking</a><a href="/keam">KEAM</a><a href="/compare">Compare</a><a href="/qa">Q&amp;A</a><a class="nav-ext" href="https://ktunotes.in/">KTU Notes</a><span id="account"></span></nav>
   </div>
   {hero}
 </header>
@@ -215,7 +215,7 @@ n_gov = sum(1 for c in colleges if is_gov(c))
 home_hero = f"""<div class="wrap hero hero-home">
   <div class="hero-text">
     <h1>Everything about KTU colleges, from students</h1>
-    <p>Official KTU results, reviews, events, feedback and answers for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
+    <p>Official KTU results, reviews, feedback and answers for all {len(colleges)} KTU-affiliated engineering colleges in Kerala.</p>
     <p class="hero-badge">✓ Reviews only from verified students — posted anonymously or with their name</p>
     <form class="hero-search" action="/#all" onsubmit="location.href='/?q='+encodeURIComponent(this.q.value)+'#all';return false">
       <input name="q" type="search" placeholder="Search a college, code or town…" aria-label="Search colleges">
@@ -232,7 +232,7 @@ home_hero = f"""<div class="wrap hero hero-home">
 </div>"""
 home_body = f"""
 <section class="sec hide" id="mine-sec">
-  <div class="sec-head"><div><h2>Your colleges</h2><p class="meta">Colleges you follow, with their upcoming events</p></div></div>
+  <div class="sec-head"><div><h2>Your colleges</h2><p class="meta">Colleges you follow</p></div></div>
   <div class="grid" id="mine"></div>
 </section>
 
@@ -265,18 +265,9 @@ home_body = f"""
 </section>
 
 <section class="sec">
-  <div class="two-col">
-    <div>
-      <div class="sec-head"><div><h2>Upcoming events</h2><p class="meta">Fests, hackathons and workshops posted by verified students</p></div>
-        <a class="btn btn-ghost btn-sm" href="https://events.ktunotes.in/">All events →</a></div>
-      <div class="panel" id="hevents"><p class="empty">No upcoming events yet. Verified students can post their college's fests and workshops.</p></div>
-    </div>
-    <div>
-      <div class="sec-head"><div><h2>Latest questions</h2><p class="meta">Answered by verified students</p></div>
-        <a class="btn btn-ghost btn-sm" href="/qa">All Q&amp;A →</a></div>
-      <div class="panel qlist" id="hqa"><p class="empty">No questions yet. Open any college and ask.</p></div>
-    </div>
-  </div>
+  <div class="sec-head"><div><h2>Latest questions</h2><p class="meta">Answered by verified students</p></div>
+    <a class="btn btn-ghost btn-sm" href="/qa">All Q&amp;A →</a></div>
+  <div class="panel qlist" id="hqa"><p class="empty">No questions yet. Open any college and ask.</p></div>
 </section>
 
 <section class="sec" id="toprated-sec">
@@ -306,7 +297,7 @@ home_body = f"""
 """
 ld_home = {"@context": "https://schema.org", "@type": "WebSite", "name": "KTU Campus by KTUNotes", "url": SITE + "/"}
 write("index.html", page(
-    f"KTU College Ranking by Results ({META['batch']}), Reviews & Events | KTU Campus",
+    f"KTU College Ranking by Results ({META['batch']}), & Student Reviews | KTU Campus",
     f"KTU college ranking by official B.Tech pass percentage ({META['batch']} batch), plus student ratings, reviews and fees for all {len(colleges)} KTU engineering colleges in Kerala. #1: {best['name']} ({best['result']['pct']}%).",
     home_body, "/", hero=home_hero,
     script=f'<script type="module" src="/assets/home.js?v={V}"></script>',
@@ -395,7 +386,7 @@ for c in colleges:
   <div class="crumbs"><a href="/">All colleges</a> › <a href="/?d={e(c["district"])}">{e(c["district"])}</a></div>
   <h1>{e(c["name"])}</h1>
   <p>{e(loc)} · {"Government" if is_gov(c) else "Self-financing"} · KTU affiliated</p>
-  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><button class="btn btn-light btn-sm follow" id="follow" type="button">＋ Follow</button><a class="btn btn-light btn-sm" href="/compare?c={c["id"]}">⇄ Compare</a>{'<a class="btn btn-light btn-sm" href="#seats">Seats &amp; fees</a>' if SEATS["colleges"].get(c["id"]) else ''}{'<a class="btn btn-light btn-sm" href="#keam">KEAM ranks</a>' if keam_html else ''}<a class="btn btn-light btn-sm" href="#community">Events · Q&amp;A · Photos</a></div>
+  <div class="hero-ctas"><a class="btn btn-amber btn-sm" href="#rate">★ Write a review</a><button class="btn btn-light btn-sm follow" id="follow" type="button">＋ Follow</button><a class="btn btn-light btn-sm" href="/compare?c={c["id"]}">⇄ Compare</a>{'<a class="btn btn-light btn-sm" href="#seats">Seats &amp; fees</a>' if SEATS["colleges"].get(c["id"]) else ''}{'<a class="btn btn-light btn-sm" href="#keam">KEAM ranks</a>' if keam_html else ''}<a class="btn btn-light btn-sm" href="#community">Q&amp;A · Photos</a></div>
 </div>"""
     facts = [("College code", c["code"]), ("Location", loc), ("District", c["district"]),
              ("Established", str(c["year"]) if c["year"] else ""), ("Type", c["type"]), ("Managed by", c["management"])]
@@ -489,31 +480,14 @@ for c in colleges:
     {keam_html}
     <section class="panel" id="community">
       <div class="ctabs" role="tablist">
-        <button class="on" data-tab="events">Events <span id="nev"></span></button>
-        <button data-tab="feedback">Feedback <span id="nfb"></span></button>
+        <button class="on" data-tab="feedback">Feedback <span id="nfb"></span></button>
         <button data-tab="qa">Q&amp;A <span id="nqa"></span></button>
         <button data-tab="photos">Photos <span id="nph"></span></button>
         <button data-tab="placements">Placements <span id="npl"></span></button>
         <button data-tab="clubs">Clubs <span id="ncl"></span></button>
         <button data-tab="seniors">Seniors <span id="nsn"></span></button>
       </div>
-      <div class="ctab" id="events">
-        <div id="evgate"></div>
-        <form id="evform" class="form hide" novalidate>
-          <div class="field"><label for="evtitle">Event name</label><input id="evtitle" maxlength="120" placeholder="e.g. Dhwani 2026 – National Tech Fest"></div>
-          <div class="two"><div class="field"><label for="evkind">Type</label><select id="evkind"></select></div>
-            <div class="field"><label for="evmode">Mode</label><select id="evmode"><option>On campus</option><option>Online</option><option>Hybrid</option></select></div></div>
-          <div class="two"><div class="field"><label for="evstart">Starts</label><input id="evstart" type="date"></div>
-            <div class="field"><label for="evend">Ends <span class="meta">optional</span></label><input id="evend" type="date"></div></div>
-          <div class="field"><label for="evvenue">Venue <span class="meta">optional</span></label><input id="evvenue" maxlength="120" placeholder="e.g. Main auditorium"></div>
-          <div class="field"><label for="evdesc">About the event</label><textarea id="evdesc" maxlength="2000" placeholder="What's happening, who can join, prizes, fees…"></textarea></div>
-          <div class="field"><label for="evlink">Registration or details link <span class="meta">optional</span></label><input id="evlink" type="url" maxlength="300" placeholder="https://…"></div>
-          <p class="note">Events are published after a quick check.</p>
-          <button class="btn" type="submit">Post event</button>
-        </form>
-        <div id="evlist"><p class="meta">Loading events…</p></div>
-      </div>
-      <div class="ctab hide" id="feedback">
+      <div class="ctab" id="feedback">
         <p class="meta" style="margin-top:0">Specific feedback from verified students: exams, labs, hostel, administration and more.</p>
         <div id="fbgate"></div>
         <form id="fbform" class="form hide" novalidate>
@@ -639,7 +613,7 @@ for c in colleges:
         f'{c["name"]} – {"KEAM Cut-off, " if kmain else ""}Fees, Seats, KTU Result & Reviews | KTU Campus',
         (f'{c["name"]}, {loc}: KTU rank #{r["rank"]} with {r["pct"]}% B.Tech pass ({META["batch"]}). ' if r else f'{c["name"]}, {loc}. ')
         + (f'KEAM 2026 CSE last rank {cse["sm"]:,}. ' if cse else "")
-        + 'Student reviews, fees, placements, events and Q&A.',
+        + 'Student reviews, fees, placements and Q&A.',
         body, f'/{c["id"]}', hero=hero,
         script=f'<script type="module" src="/assets/college.js?v={V}"></script><script type="module" src="/assets/community.js?v={V}"></script><script type="module" src="/assets/more.js?v={V}"></script>',
         extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script><script type="application/ld+json">{json.dumps(faq_ld)}</script><script type="application/ld+json">{json.dumps(crumbs_ld)}</script>',
@@ -679,7 +653,6 @@ write("admin.html", page(
     <section class="panel"><h2>App: shared notes waiting (<span id="n-contrib">0</span>)</h2><div id="q-contrib"></div></section>
     <section class="panel"><h2>App: most-wanted note requests (<span id="n-requests">0</span>)</h2><div id="q-requests"></div></section>
     <section class="panel"><h2>Reel reviews waiting (<span id="n-reels">0</span>)</h2><div id="q-reels"></div></section>
-    <section class="panel"><h2>Events waiting (<span id="n-events">0</span>)</h2><div id="q-events"></div></section>
     <section class="panel"><h2>Photos waiting (<span id="n-photos">0</span>)</h2><div id="q-photos"></div></section>
     <section class="panel"><h2>Clubs waiting (<span id="n-clubs">0</span>)</h2><div id="q-clubs"></div></section>
     <section class="panel"><h2>Placements waiting (<span id="n-placements">0</span>)</h2><div id="q-placements"></div></section>
@@ -698,7 +671,7 @@ write("privacy.html", page(
   <h2>Privacy</h2>
   <p><b>Browsing</b> needs no account. To rate a college you sign in with Google; we receive your name and email address from Google, used only to manage your account and stop duplicate or fake reviews.</p>
   <p><b>Only verified students can review.</b> You verify once by uploading your college ID. When you post, you choose: <b>anonymous</b> (no name shown) or <b>with your name</b> (your Google account name is shown). Your email is never shown. Ratings, review text, course, batch, fee and placement details are public. You can edit or delete your review at any time. Reviews are checked before they're published.</p>
-  <p><b>Events, feedback, questions and answers</b> work the same way: feedback and answers come only from verified students of that college, and you choose anonymous or named for feedback, questions and answers. Events, feedback and questions are checked before they're published. Admins may hide anything that breaks the rules.</p>
+  <p><b>Feedback, questions and answers</b> work the same way: feedback and answers come only from verified students of that college, and you choose anonymous or named. Feedback and questions are checked before they're published. Admins may hide anything that breaks the rules.</p>
   <p><b>College ID photos</b> are visible only to KTUNotes admins and are deleted as soon as they've been checked. We keep only whether you're verified and for which college. You can withdraw a waiting photo at any time on the Verify page.</p>
   <p>Data is stored in Google Firebase (Firestore, Mumbai region) under the KTUNotes project. We don't sell data or show it to colleges.</p>
   <p><b>Delete your account and data:</b> delete your reviews from each college page, then email <a href="mailto:ktunotes.in@gmail.com?subject=Delete%20my%20KTU%20Colleges%20account">ktunotes.in@gmail.com</a> from the same Google account; we delete everything within 7 days. See also the <a href="https://ktunotes.in/privacy-policy/">KTUNotes privacy policy</a>.</p>
