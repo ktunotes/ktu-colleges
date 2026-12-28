@@ -296,5 +296,81 @@ service cloud.firestore {
         && request.resource.data.img is string && request.resource.data.img.size() < 900000
         && request.resource.data.img.matches('data:image/jpeg;base64,.*');
     }
+  
+    // ── KTUNotes app: live chat ──
+    // Open rooms ("ktu" and semester rooms "sem_2024_S3_CSE"): anyone signed in can read;
+    // only students verified on KTU Campus who aren't banned can post, as themselves.
+    function chatVerified() {
+      let m = /databases/$(database)/documents/members/$(request.auth.uid);
+      return signedIn() && exists(m) && get(m).data.verified == true
+        && !exists(/databases/$(database)/documents/chatBans/$(request.auth.uid));
+    }
+    function chatMsgOk(d) {
+      return d.uid == request.auth.uid
+        && d.keys().hasOnly(['uid','name','college','kind','text','sticker','thumb','file','fileName','fileSize','pro','color','created'])
+        && d.kind in ['text','sticker','image','pdf']
+        && d.created == request.time
+        && d.name is string && d.name.size() <= 60
+        && d.college is string && d.college.size() <= 120
+        && d.pro is bool && d.color is string && d.color.size() <= 9
+        && (!('text' in d) || (d.text is string && d.text.size() <= 1000))
+        && (!('sticker' in d) || (d.sticker is string && d.sticker.size() <= 40))
+        && (!('thumb' in d) || (d.thumb is string && d.thumb.size() <= 60000))
+        && (!('file' in d) || (d.file is string && d.file.size() <= 40))
+        && (!('fileName' in d) || (d.fileName is string && d.fileName.size() <= 80))
+        && (d.kind != 'text' || ('text' in d && d.text.size() > 0));
+    }
+    match /chat/{room}/msgs/{id} {
+      allow read: if signedIn() && (room == 'ktu' || room.matches('sem_[0-9]+_S[0-9]+_[A-Z]+'));
+      allow create: if chatVerified() && (room == 'ktu' || room.matches('sem_[0-9]+_S[0-9]+_[A-Z]+'))
+        && chatMsgOk(request.resource.data);
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Private study groups. The group id is the invite code: knowing it lets a verified
+    // student add themselves. Members read and post; the owner can rename or remove people.
+    function groupMembers(gid) {
+      return get(/databases/$(database)/documents/chatGroups/$(gid)).data.members;
+    }
+    match /chatGroups/{gid} {
+      allow read: if signedIn() && (request.auth.uid in resource.data.members || isAdmin());
+      allow create: if chatVerified() && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.keys().hasOnly(['name','owner','members','created'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      // join (add only yourself) or leave (remove only yourself)
+      allow update: if chatVerified() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.members.size() <= 200
+        && ((request.resource.data.members.hasAll(resource.data.members)
+             && request.resource.data.members.removeAll(resource.data.members) == [request.auth.uid])
+          || (resource.data.members.hasAll(request.resource.data.members)
+             && resource.data.members.removeAll(request.resource.data.members) == [request.auth.uid]));
+      allow update, delete: if signedIn() && (resource.data.owner == request.auth.uid || isAdmin());
+    }
+    match /chatGroups/{gid}/msgs/{id} {
+      allow read: if signedIn() && (request.auth.uid in groupMembers(gid) || isAdmin());
+      allow create: if chatVerified() && request.auth.uid in groupMembers(gid) && chatMsgOk(request.resource.data);
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Full-size chat images / PDFs (base64, under 1 MB). Readable by signed-in students who have the id.
+    match /chatFiles/{id} {
+      allow get: if signedIn();
+      allow create: if chatVerified() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','type','name','data','created'])
+        && request.resource.data.type in ['image/jpeg','application/pdf']
+        && request.resource.data.data is string && request.resource.data.data.size() < 960000;
+      allow delete: if isAdmin() || me(resource.data.uid);
+    }
+
+    // Reports go to admins; bans are set by admins and readable so the app can tell a student.
+    match /chatReports/{id} {
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid;
+      allow read, delete: if isAdmin();
+    }
+    match /chatBans/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow write: if isAdmin();
+    }
   }
 }
