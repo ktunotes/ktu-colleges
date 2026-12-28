@@ -307,7 +307,7 @@ service cloud.firestore {
     }
     function chatMsgOk(d) {
       return d.uid == request.auth.uid
-        && d.keys().hasOnly(['uid','name','college','kind','text','sticker','thumb','file','fileName','fileSize','pro','color','created'])
+        && d.keys().hasOnly(['uid','name','college','kind','text','sticker','thumb','file','fileName','fileSize','pro','color','created','photo'])
         && d.kind in ['text','sticker','image','pdf']
         && d.created == request.time
         && d.name is string && d.name.size() <= 60
@@ -318,6 +318,7 @@ service cloud.firestore {
         && (!('thumb' in d) || (d.thumb is string && d.thumb.size() <= 60000))
         && (!('file' in d) || (d.file is string && d.file.size() <= 40))
         && (!('fileName' in d) || (d.fileName is string && d.fileName.size() <= 80))
+        && (!('photo' in d) || (d.photo is string && d.photo.size() <= 300))
         && (d.kind != 'text' || ('text' in d && d.text.size() > 0));
     }
     match /chat/{room}/msgs/{id} {
