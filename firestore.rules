@@ -14,6 +14,21 @@ service cloud.firestore {
       allow read, write: if me(uid);
     }
 
+    // App profiles for the admin site (Users tab): the student writes their own, admins read.
+    match /profiles/{uid} {
+      allow read: if me(uid) || isAdmin();
+      allow delete: if me(uid) || isAdmin();
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['name','email','photo','sem','premium','rewardUntil','invites','app','seen','first'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.photo is string && request.resource.data.photo.size() <= 300
+        && request.resource.data.sem is string && request.resource.data.sem.size() <= 40
+        && request.resource.data.premium is bool
+        && request.resource.data.invites is int && request.resource.data.app is int
+        && request.resource.data.seen == request.time;
+    }
+
     // ── KTU Campus site (campus.ktunotes.in) ──
 
     // Rating summary for every college (written by admins when they approve reviews).
