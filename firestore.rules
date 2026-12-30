@@ -399,5 +399,46 @@ service cloud.firestore {
       allow read: if me(uid) || isAdmin();
       allow write: if isAdmin();
     }
+
+    // ── KTUNotes app: invites and team messages (moved off the website) ──
+
+    // Each invite code belongs to one Google account. Created once, never changed.
+    match /inviteCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && code.matches('^[a-z0-9]{6,12}$')
+        && request.resource.data.keys().hasOnly(['uid','at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // One per friend's Google account (doc id = friend's uid): which code brought them.
+    // Written once by the friend, never changed; the owner can count theirs.
+    match /invites/{uid} {
+      allow create: if me(uid)
+        && request.resource.data.keys().hasOnly(['ref','owner','at'])
+        && request.resource.data.ref is string
+        && exists(/databases/$(database)/documents/inviteCodes/$(request.resource.data.ref))
+        && get(/databases/$(database)/documents/inviteCodes/$(request.resource.data.ref)).data.uid == request.resource.data.owner
+        && request.resource.data.owner != request.auth.uid
+        && request.resource.data.at == request.time;
+      allow get: if me(uid) || isAdmin();
+      allow list: if isAdmin() || (signedIn() && resource.data.owner == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    // Messages to app users, written on app.ktunotes.in. Announcements: anyone can read.
+    match /appMessages/{id} {
+      allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['title','body','url','to','n','at','by'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 500
+        && request.resource.data.url is string && request.resource.data.url.size() <= 300
+        && (request.resource.data.url == '' || request.resource.data.url.matches('^https://.*'))
+        && request.resource.data.to is string && request.resource.data.to.matches('^(all|sem_[0-9]{4}_S[1-8]_[A-Z0-9]{1,10})$')
+        && request.resource.data.n is int;
+      allow delete: if isAdmin();
+    }
   }
 }
